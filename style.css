@@ -74,3 +74,6 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .bench{max-height:440px;overflow-y:auto}.bench tr{cursor:pointer}
 #mv{width:min(800px,96vw)}
 @media(max-width:760px){.lu{grid-template-columns:1fr}}
+
+.cl button{display:flex;align-items:center;gap:8px}.cl button svg{flex:none}
+.lk{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.lk:hover{color:var(--gold)}

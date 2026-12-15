@@ -130,7 +130,7 @@ const C=[
 {id:"sa",n:"Serie A",k:"l",g:"Châu Âu",pz:22,t:["inter","milan","juve","napoli","roma","atalanta"]},
 {id:"bl",n:"Bundesliga",k:"l",g:"Châu Âu",pz:22,t:["bayern","dortmund","leverkusen","leipzig","frankfurt","stuttgart"]},
 {id:"l1",n:"Ligue 1",k:"l",g:"Châu Âu",pz:18,t:["psg","marseille","monaco","lille","lyon","nice"]},
-{id:"cl",n:"UEFA Champions League",k:"c",g:"Cúp châu lục",pz:60,t:["real","mancity","arsenal","liverpool","barca","bayern","psg","inter","leverkusen","atletico","milan","dortmund","chelsea","juve","napoli","mu"]},
+{id:"cl",n:"Champions League",k:"c",g:"Cúp châu lục",pz:60,t:["real","mancity","arsenal","liverpool","barca","bayern","psg","inter","leverkusen","atletico","milan","dortmund","chelsea","juve","napoli","mu"]},
 {id:"acle",n:"AFC Champions League Elite",k:"c",g:"Cúp châu lục",pz:12,t:["cahn","namdinh","alhilal","alnassr","kobe","urawa","ulsan","buriram","shport","johor"]},
 {id:"aff",n:"AFF Cup",k:"l",g:"Đội tuyển",pz:4,t:["vn","th","id","my","ph","sg","mm","kh"]},
 {id:"sea",n:"SEA Games",k:"c",g:"Đội tuyển",pz:3,t:["vn","th","id","my","ph","mm","kh","la"]},
