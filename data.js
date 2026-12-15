@@ -83,7 +83,42 @@ be|Bỉ|84|🇧🇪
 hr|Croatia|82|🇭🇷
 ma|Morocco|82|🇲🇦
 us|Mỹ|80|🇺🇸
-mx|Mexico|79|🇲🇽`.split("\n").forEach(l=>{const[i,n,r,f]=l.split("|");E[i]=[n,+r,f||""]});
+mx|Mexico|79|🇲🇽
+it|Ý|85|🇮🇹
+uy|Uruguay|83|🇺🇾
+co|Colombia|82|🇨🇴
+ch|Thụy Sĩ|79|🇨🇭
+dk|Đan Mạch|79|🇩🇰
+at|Áo|78|🇦🇹
+sn|Senegal|78|🇸🇳
+eg|Ai Cập|76|🇪🇬
+ng|Nigeria|75|🇳🇬
+ci|Bờ Biển Ngà|75|🇨🇮
+cm|Cameroon|72|🇨🇲
+dz|Algeria|73|🇩🇿
+tn|Tunisia|72|🇹🇳
+gh|Ghana|72|🇬🇭
+ca|Canada|75|🇨🇦
+pa|Panama|66|🇵🇦
+ec|Ecuador|77|🇪🇨
+py|Paraguay|72|🇵🇾
+pl|Ba Lan|76|🇵🇱
+se|Thụy Điển|76|🇸🇪
+no|Na Uy|78|🇳🇴
+tr|Thổ Nhĩ Kỳ|77|🇹🇷
+ua|Ukraine|75|🇺🇦
+za|Nam Phi|68|🇿🇦
+nz|New Zealand|62|🇳🇿
+cl|Chile|74|🇨🇱
+jm|Jamaica|64|🇯🇲
+sy|Syria|64|🇸🇾
+bh|Bahrain|63|🇧🇭
+ps|Palestine|62|🇵🇸
+kg|Kyrgyzstan|61|🇰🇬
+in|Ấn Độ|58|🇮🇳
+lb|Liban|57|🇱🇧
+tj|Tajikistan|60|🇹🇯
+kw|Kuwait|59|🇰🇼`.split("\n").forEach(l=>{const[i,n,r,f]=l.split("|");E[i]=[n,+r,f||""]});
 
 // Giải đấu: k = l (đấu vòng tròn) | c (loại trực tiếp); pz = tiền thưởng vô địch (triệu €)
 const VL=["cahn","namdinh","hanoi","thecong","hcmc","haiphong","binhduong","slna","thanhhoa","hagl"];
@@ -99,8 +134,8 @@ const C=[
 {id:"acle",n:"AFC Champions League Elite",k:"c",g:"Cúp châu lục",pz:12,t:["cahn","namdinh","alhilal","alnassr","kobe","urawa","ulsan","buriram","shport","johor"]},
 {id:"aff",n:"AFF Cup",k:"l",g:"Đội tuyển",pz:4,t:["vn","th","id","my","ph","sg","mm","kh"]},
 {id:"sea",n:"SEA Games",k:"c",g:"Đội tuyển",pz:3,t:["vn","th","id","my","ph","mm","kh","la"]},
-{id:"ac",n:"Asian Cup",k:"c",g:"Đội tuyển",pz:15,t:["vn","jp","kr","ir","au","sa","qa","uz","th","id","iq","jo","cn","ae","om","my"]},
-{id:"wc",n:"World Cup",k:"c",g:"Đội tuyển",pz:50,t:["ar","fr","br","es","en","pt","de","nl","be","hr","ma","jp","us","kr","mx","vn"]}
+{id:"ac",n:"Asian Cup 24 đội",k:"w",g:"Đội tuyển",pz:15,ko:16,t:["vn","jp","kr","ir","au","sa","qa","uz","th","id","iq","jo","cn","ae","om","my","sy","bh","ps","kg","in","lb","tj","kw"]},
+{id:"wc",n:"World Cup 48 đội",k:"w",ko:32,g:"Đội tuyển",pz:50,q:["vn","jp","kr","ir","au","sa","qa","uz","th","id","iq","jo","cn","ae","om","my"],t:["ar","fr","br","es","en","pt","de","nl","be","hr","ma","us","mx","it","uy","co","ch","dk","at","sn","eg","ng","ci","cm","dz","tn","gh","ca","pa","ec","py","pl","se","no","tr","ua","za","nz","cl","jm"]}
 ];
 
 // Cầu thủ: id, tên thi đấu, tên gốc, CLB, vị trí, quốc tịch, quốc tịch gốc, tuổi, OVR, phong độ(+3/+1/0/-2), thể lực, giá(€M), năm ở VN
