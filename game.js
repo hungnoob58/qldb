@@ -10,16 +10,26 @@ const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify({P,S}))}catch(e){}}
 let tt;const toast=m=>{const t=$("#toast");t.textContent=m;t.className="on";clearTimeout(tt);tt=setTimeout(()=>t.className="",2800)};
 const money=m=>"€"+(m>=1000?(m/1000).toFixed(2)+"B":m.toFixed(1)+"M");
 const nm=id=>E[id]?(E[id][2]?E[id][2]+" ":"")+E[id][0]:"Tự do";
-const squad=id=>P.filter(p=>p.club===id);
+const squad=id=>P.filter(p=>p.club===id&&!p.res),squadAll=id=>P.filter(p=>p.club===id),SQ=25;
 const eff=p=>Math.min(99,p.ovr+p.form);
 const isVN=p=>p.nat===VNAME;
 const u=id=>id===S.club||id==="vn";
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const RW=(p,x,ys)=>ys.map(y=>[p,x,y]);
+const G1=RW("GK",.04,[.5]),D4=RW("DF",.2,[.12,.37,.63,.88]),D3=RW("DF",.2,[.25,.5,.75]),D5=RW("DF",.2,[.08,.29,.5,.71,.92]);
 const F={"4-3-3":[...RW("GK",.04,[.5]),...RW("DF",.2,[.12,.37,.63,.88]),...RW("MF",.4,[.25,.5,.75]),...RW("FW",.62,[.2,.5,.8])],
 "4-4-2":[...RW("GK",.04,[.5]),...RW("DF",.2,[.12,.37,.63,.88]),...RW("MF",.4,[.12,.37,.63,.88]),...RW("FW",.62,[.35,.65])],
 "3-5-2":[...RW("GK",.04,[.5]),...RW("DF",.2,[.25,.5,.75]),...RW("MF",.4,[.08,.29,.5,.71,.92]),...RW("FW",.62,[.35,.65])],
-"4-2-3-1":[...RW("GK",.04,[.5]),...RW("DF",.2,[.12,.37,.63,.88]),...RW("MF",.32,[.35,.65]),...RW("MF",.5,[.2,.5,.8]),...RW("FW",.65,[.5])]};
+"4-2-3-1":[...RW("GK",.04,[.5]),...RW("DF",.2,[.12,.37,.63,.88]),...RW("MF",.32,[.35,.65]),...RW("MF",.5,[.2,.5,.8]),...RW("FW",.65,[.5])],
+"4-1-4-1":[...G1,...D4,...RW("MF",.31,[.5]),...RW("MF",.45,[.12,.37,.63,.88]),...RW("FW",.64,[.5])],
+"4-3-2-1":[...G1,...D4,...RW("MF",.38,[.25,.5,.75]),...RW("MF",.52,[.33,.67]),...RW("FW",.65,[.5])],
+"4-2-2-2":[...G1,...D4,...RW("MF",.32,[.35,.65]),...RW("MF",.5,[.2,.8]),...RW("FW",.64,[.35,.65])],
+"4-1-2-1-2":[...G1,...D4,...RW("MF",.31,[.5]),...RW("MF",.42,[.3,.7]),...RW("MF",.53,[.5]),...RW("FW",.64,[.35,.65])],
+"4-5-1":[...G1,...D4,...RW("MF",.4,[.08,.29,.5,.71,.92]),...RW("FW",.64,[.5])],
+"3-4-3":[...G1,...D3,...RW("MF",.4,[.12,.37,.63,.88]),...RW("FW",.62,[.2,.5,.8])],
+"3-4-1-2":[...G1,...D3,...RW("MF",.38,[.12,.37,.63,.88]),...RW("MF",.53,[.5]),...RW("FW",.64,[.35,.65])],
+"5-3-2":[...G1,...D5,...RW("MF",.42,[.25,.5,.75]),...RW("FW",.62,[.35,.65])],
+"5-4-1":[...G1,...D5,...RW("MF",.42,[.12,.37,.63,.88]),...RW("FW",.64,[.5])]};
 const VH=["Nguyễn","Trần","Lê","Phạm","Hoàng","Vũ","Đặng","Bùi","Đỗ","Phan"],VM=["Văn","Quang","Hoàng","Tiến","Anh","Minh"],VT=["Tuấn","Hùng","Dũng","Nam","Long","Hải","Khoa","Phong","Tài","Đức","Việt","Sơn","Thành","Quân","Huy","Bảo"],FN=["Marco","Luis","Jonas","Pierre","Dani","Mateo","Hugo","Ivan","Kai","Tomas"],FS=["Silva","Rossi","Muller","Costa","Lopez","Novak","Berg","Diaz","Moreau","Klein"];
 const NM={vn:0,
 es:[["Álvaro","Sergio","Iker","Raúl","Dani","Adrián","Pablo","Hugo","Mikel","Unai"],["García","Martín","Romero","Navarro","Iglesias","Ortega","Molina","Vega","Castro","Ramos"]],
@@ -42,7 +52,7 @@ if(!loaded){let id=1000;const need={GK:2,DF:6,MF:6,FW:4};
   for(const pos in need)for(let i=have[pos]||0;i<need[pos];i++){const o=Math.max(55,E[c][1]-(vl?7:6)+Math.floor(Math.random()*7)-3),n=genName(c);
    P.push({id:id++,name:n,orig:n,club:c,pos,nat:LBL[RG[c]||"en"],oNat:LBL[RG[c]||"en"],age:19+Math.floor(Math.random()*15),ovr:o,form:0,st:100,price:+Math.max(.1,((o-55)/10)**2*(vl?.3:6)).toFixed(1),yrs:0})}})}
 if(loaded&&!S.nv)P.filter(p=>p.id>=1000).forEach(p=>{p.name=p.orig=genName(p.club);p.nat=p.oNat=LBL[RG[p.club]||"en"]});
-S.nv=1;if(!S.fr)frInit();if(!S.cv){delete S.cm.wc;delete S.cm.ac;S.cv=2}
+S.nv=1;if(loaded&&!S.nv2){RAW.forEach(r=>{if(!P.some(p=>p.id===r[0]))P.push({id:r[0],name:r[1],orig:r[2],club:r[3],pos:r[4],nat:r[5],oNat:r[6],age:r[7],ovr:r[8],form:r[9],st:r[10],price:r[11],yrs:r[12]})});S.nv2=1}if(!S.fr)frInit();if(!S.cv){delete S.cm.wc;delete S.cm.ac;S.cv=2}
 const pool=id=>id==="vn"?P.filter(isVN):squad(id);
 function autoXI(id,f){const pl=pool(id).sort((a,b)=>eff(b)-eff(a)),used=new Set();if(pl.length<11)return null;
  return F[f].map(([pos])=>{const fr=x=>!used.has(x.id),p=pl.find(x=>fr(x)&&x.pos===pos)||pl.find(x=>fr(x)&&(pos==="GK")===(x.pos==="GK"))||pl.find(fr);used.add(p.id);return p.id})}
@@ -96,11 +106,15 @@ const done=c=>!!S.cm[c.id].champ;
 
 function pois(l){const L=Math.exp(-Math.max(.15,Math.min(4.5,l)));let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
 function sim(a,b,ko){if(S.force&&S.force.a===a&&S.force.b===b)return S.force;
-  const x=ovr(a),y=ovr(b);const tv=id=>({atk:[.3,.25],bal:[0,0],def:[-.25,-.3]})[tacOf(id)];let ga=pois(1.3+(x-y)/14+tv(a)[0]+tv(b)[1]),gb=pois(1.1+(y-x)/14+tv(b)[0]+tv(a)[1]);
+  const x=ovr(a),y=ovr(b);let ga=pois(1.3+(x-y)/14+tf(a,x,y)+ta(b)),gb=pois(1.1+(y-x)/14+tf(b,y,x)+ta(a));
   if(S.win){if(u(a)&&!u(b)){ga=5;gb=0}else if(u(b)&&!u(a)){gb=5;ga=0}}
   return{a,b,ga,gb,pen:ko&&ga===gb?(Math.random()<.5+(x-y)/100?a:b):null};
 }
-function scorer(id){const pl=pool(id);if(!pl.length)return"Cầu thủ số "+rnd([7,9,10,11]);
+const NR={};
+function natRoster(id){if(NR[id])return NR[id];let h=hid(id);const rg=()=>{h=(h*1103515245+12345)>>>0;return h/4294967296},reg={uefa:["en","es","it","de","fr"],caf:["fr","ar","en"],afc:["jp","kr","ar","th","cn","my"],conmebol:["es"],concacaf:["es"],ofc:["en"]}[confOf(id)]||["en"],r=reg[Math.floor(rg()*reg.length)];
+  return NR[id]=Array.from({length:11},()=>NM[r][0][Math.floor(rg()*10)]+" "+NM[r][1][Math.floor(rg()*10)])}
+const xiNames=id=>{const pl=pool(id);if(pl.length<11)return natRoster(id);const l=lineupFor(id);return l&&l.xi?l.xi.map(i=>(pl.find(p=>p.id===i)||{name:"?"}).name):natRoster(id)};
+function scorer(id){const pl=pool(id);if(!pl.length)return natRoster(id)[7+Math.floor(Math.random()*4)];
   const w=pl.map(p=>({FW:5,MF:2.5,DF:.7,GK:0}[p.pos])*Math.pow(eff(p)/80,6));let r=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<w.length-1&&(r-=w[i])>0)i++;return pl[i].name}
 function userNote(r,c){
   const my=u(r.a)?r.a:u(r.b)?r.b:null;if(!my)return;
@@ -179,10 +193,10 @@ function playQuick(){const c=C.find(x=>x.id===S.comp);S.last=null;step(c);save()
 const tvv=id=>({atk:[.3,.25],bal:[0,0],def:[-.25,-.3]})[tacOf(id)];
 const strL=(M,id)=>{const side=id===M.L.a?"a":"b";let f=M.min/90*2;
   if(u(id)){const l=lineupFor(id),pl=pool(id);if(l&&l.xi)f=M.min/90*(2+(100-l.xi.reduce((s,i)=>s+(pl.find(p=>p.id===i)||{st:100}).st,0)/11)*.2)}
-  return ovr(id)-6*M.red[side]-f};
+  return ovr(id)-6*M.red[side]-f*TAC[tacOf(id)].fat};
 function tickMin(M){
   const L=M.L,{a,b}=L,m=++M.min,x=strL(M,a),y=strL(M,b);
-  let pa=Math.max(.0015,(1.3+(x-y)/14+tvv(a)[0]+tvv(b)[1])/90),pb=Math.max(.0015,(1.1+(y-x)/14+tvv(b)[0]+tvv(a)[1])/90);
+  let pa=Math.max(.0015,(1.3+(x-y)/14+tf(a,x,y)+ta(b))/90),pb=Math.max(.0015,(1.1+(y-x)/14+tf(b,y,x)+ta(a))/90);
   if(S.win&&u(a)!==u(b)){pa=u(a)&&m%13===5&&L.ga<5?1:0;pb=u(b)&&m%13===5&&L.gb<5?1:0}
   if(Math.random()<pa){L.ga++;L.ev.push({m,t:"a",n:scorer(a)})}
   if(Math.random()<pb){L.gb++;L.ev.push({m,t:"b",n:scorer(b)})}
@@ -193,18 +207,26 @@ function mvApply(M){M.applied=1;while(M.min<90)tickMin(M);const L=M.L;S.force={a
 function live(a,b,c){const st=S.cm[c.id];
   openViewer({a,b,ga:0,gb:0,ev:[],pen:null,cn:c.n},{live:1,c,my:u(a)?a:b,min:0,red:{a:0,b:0},msgs:[],ko:c.k==="c"||(c.k==="w"&&(st.ph==="k"||st.ph[0]==="p"))})}
 function mvShape(M){const f=curLu(M.my).f,T=M.my===M.L.a?M.A:M.B,s=M.my===M.L.a;
-  F[f].forEach(([p,x,y],i)=>{const sh=p==="GK"?0:({atk:.05,def:-.05,bal:0})[tacOf(M.my)];T[i].bx=s?x+sh:1-x-sh;T[i].by=y;T[i].p=p})}
-function mvTac(v){(S.tac=S.tac||{})[MV.my]=v;mvShape(MV);mvSay(`📋 ${MV.min}' ${nm(MV.my)} chuyển sang chiến thuật ${{atk:"tấn công",bal:"cân bằng",def:"phòng ngự"}[v]}`);save()}
+  F[f].forEach(([p,x,y],i)=>{const sh=p==="GK"?0:TAC[tacOf(M.my)].sh;T[i].bx=s?x+sh:1-x-sh;T[i].by=y;T[i].p=p})}
+function mvTac(v){(S.tac=S.tac||{})[MV.my]=v;mvShape(MV);mvSay(`📋 ${MV.min}' ${nm(MV.my)} chuyển sang chiến thuật ${TAC[v].n.toLowerCase()}`);save()}
 function mvForm(f){const M=MV,l=curLu(M.my),pl=pool(M.my),cur=l.xi.map(i=>pl.find(p=>p.id===i)),used=new Set();
   l.xi=F[f].map(([pos])=>{const fr=p=>!used.has(p.id),p=cur.find(x=>fr(x)&&x.pos===pos)||cur.find(fr);used.add(p.id);return p.id});l.f=f;
-  mvShape(M);mvSay(`📋 ${M.min}' ${nm(M.my)} đổi sơ đồ ${f}`);save();mvPanel()}
+  mvShape(M);M[M.my===M.L.a?"na":"nb"]=xiNames(M.my);mvSay(`📋 ${M.min}' ${nm(M.my)} đổi sơ đồ ${f}`);save();mvPanel()}
 function mvPanel(){const M=MV,e=$("#mvl");if(!M||!M.live||!e)return;
   const l=curLu(M.my),pl=pool(M.my),xi=l.xi.map(i=>pl.find(p=>p.id===i)),bn=pl.filter(p=>!l.xi.includes(p.id)).sort((p,q)=>eff(q)-eff(p)).slice(0,12);
-  e.innerHTML=`<select style="max-width:100px" onchange="mvForm(this.value)">${Object.keys(F).map(f=>`<option ${f===l.f?"selected":""}>${f}</option>`).join("")}</select><select style="max-width:130px" onchange="mvTac(this.value)">${[["atk","Tấn công"],["bal","Cân bằng"],["def","Phòng ngự"]].map(([k,v])=>`<option value=${k} ${tacOf(M.my)===k?"selected":""}>${v}</option>`).join("")}</select>
+  e.innerHTML=`<select style="max-width:100px" onchange="mvForm(this.value)">${Object.keys(F).map(f=>`<option ${f===l.f?"selected":""}>${f}</option>`).join("")}</select><select style="max-width:160px" onchange="mvTac(this.value)">${Object.entries(TAC).map(([k,v])=>`<option value=${k} ${tacOf(M.my)===k?"selected":""}>${v.n}</option>`).join("")}</select>
   <select id=so style="max-width:170px">${xi.map(p=>`<option value=${p.id}>${p.pos} ${p.name}</option>`).join("")}</select><span>→</span><select id=si style="max-width:170px">${bn.map(p=>`<option value=${p.id}>${p.pos} ${p.name} (${eff(p)})</option>`).join("")}</select><button class=sm onclick=mvSub() ${M.subs>=5?"disabled":""}>Thay người (${M.subs}/5)</button>`}
 function mvSub(){const M=MV,o=+$("#so").value,i=+$("#si").value,l=curLu(M.my),k=l.xi.indexOf(o);if(k<0||M.subs>=5||l.xi.includes(i))return;
-  const pl=pool(M.my);l.xi[k]=i;M.subs++;mvSay(`🔄 ${M.min}' ${nm(M.my)}: ${pl.find(p=>p.id===i).name} vào thay ${pl.find(p=>p.id===o).name}`);mvPanel();save()}
-const tacOf=id=>(id===S.club||id==="vn")?((S.tac||{})[id]||"bal"):"bal";
+  const pl=pool(M.my);l.xi[k]=i;M.subs++;M[M.my===M.L.a?"na":"nb"]=xiNames(M.my);mvSay(`🔄 ${M.min}' ${nm(M.my)}: ${pl.find(p=>p.id===i).name} vào thay ${pl.find(p=>p.id===o).name}`);mvPanel();save()}
+const TAC={atk:{n:"Tấn công",f:.3,a:.25,sh:.05,fat:1,d:"đẩy cao, ghi nhiều bàn hơn nhưng dễ thủng lưới."},bal:{n:"Cân bằng",f:0,a:0,sh:0,fat:1,d:"cân bằng giữa tấn công và phòng ngự."},def:{n:"Phòng ngự",f:-.3,a:-.2,sh:-.05,fat:.9,d:"lùi sâu, khó thủng lưới nhưng ít cơ hội ghi bàn."},
+press:{n:"Pressing tổng lực",f:.22,a:.05,sh:.04,fat:1.7,d:"gây áp lực toàn sân, tăng cơ hội ghi bàn nhưng tốn thể lực gấp rưỡi."},cnt:{n:"Phản công",f:.1,a:-.1,sh:-.03,fat:1,d:"nhường bóng chờ phản công, hiệu quả hơn khi gặp đội mạnh hơn."},
+pos:{n:"Kiểm soát bóng",f:.1,a:-.05,sh:.02,fat:1.1,d:"giữ bóng lâu, giảm cơ hội của đối thủ, tạo cơ hội đều."},lng:{n:"Bóng dài",f:.1,a:.15,sh:.01,fat:.9,d:"bóng dài lên tiền đạo, ít tốn sức nhưng phòng ngự kém hơn."},wng:{n:"Đá biên",f:.15,a:.1,sh:.02,fat:1,d:"dồn cánh tạt bóng, tăng cơ hội nhưng bỏ ngỏ hai biên."}};
+const AIT=["bal","bal","pos","cnt","press","wng","atk","def","lng"],hid=id=>{let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))>>>0;return h};
+const tacOf=id=>(id===S.club||id==="vn")?((S.tac||{})[id]||"bal"):AIT[hid(id)%AIT.length];
+const tf=(id,s,o)=>{const k=tacOf(id);return TAC[k].f+(k==="cnt"&&s<o?.15:0)},ta=id=>TAC[tacOf(id)].a;
+function toRes(id){const p=P.find(x=>x.id===id);p.res=true;save();render();toast(`${p.name} xuống Đội hình 2.`)}
+function promote(id){const p=P.find(x=>x.id===id);if(squad(S.club).length>=SQ)return toast(`Đội hình 1 đã đủ ${SQ} người. Hãy đưa một cầu thủ xuống Đội 2 trước.`);p.res=false;save();render();toast(`${p.name} lên Đội hình 1.`)}
+function resetAll(){if(confirm("Reset toàn bộ game về mùa 2026? Mọi tiến trình hiện tại sẽ mất."))localStorage.removeItem(SAVE);location.reload()}
 
 function setTac(v){(S.tac=S.tac||{})[tid()]=v;save();render()}
 function setMode(m){S.mode=m;S.tab="squad";S.comp=m==="nat"?"wc":"vl";S.pick=null;save();render()}
@@ -214,9 +236,9 @@ $("#mv").addEventListener("close",()=>{if(MV){cancelAnimationFrame(MV.raf);const
 function watch(){if(S.last)openViewer(S.last,{})}
 function openViewer(L,X){const d=$("#mv");
   d.innerHTML=`<div class=bar style="margin:0 0 8px"><h3 id=mvs></h3><span id=mvt class=num style="font-size:22px;color:var(--gold)"></span></div><canvas id=cv width=760 height=470 style="width:100%;border-radius:8px"></canvas><div id=mvl class=bar style="margin:8px 0 0"></div><div id=mvc class=log style="margin-top:8px;max-height:84px"></div><div class=bar style="margin:10px 0 0"><span><button class="sm ghost" onclick="mvSp(1)">1x</button> <button class="sm ghost" onclick="mvSp(3)">3x</button> <button class="sm ghost" onclick="mvSp(0)">Bỏ qua</button> <button class="sm ghost" onclick="MV.hold=!MV.hold;this.textContent=MV.hold?'▶ Tiếp tục':'⏸ Tạm dừng'">⏸ Tạm dừng</button></span><button class=gold id=mvok onclick="mvEnd()" ${X.live?"disabled":""}>${X.live?"Xác nhận kết quả":"Đóng"}</button></div>`;
-  const mk=(id,s)=>{const l=lineupFor(id);return F[l&&l.xi?l.f:"4-3-3"].map(([p,x,y])=>{const sh=p==="GK"?0:({atk:.05,def:-.05,bal:0})[tacOf(id)],X=s?x+sh:1-x-sh;return{x:X,y,bx:X,by:y,p}})};
-  MV={L,A:mk(L.a,1),B:mk(L.b,0),t:0,sa:0,sb:0,sp:1,ei:0,pos:"a",cr:5,ball:{x:.5,y:.5},mode:"play",tm:.5,last:performance.now(),subs:0,...X};
-  d.showModal();mvPanel();mvSay(`Giải ${L.cn}: trận đấu bắt đầu!`);MV.raf=requestAnimationFrame(mvLoop);
+  const mk=(id,s)=>{const l=lineupFor(id);return F[l&&l.xi?l.f:"4-3-3"].map(([p,x,y])=>{const sh=p==="GK"?0:TAC[tacOf(id)].sh,X=s?x+sh:1-x-sh;return{x:X,y,bx:X,by:y,p}})};
+  MV={L,A:mk(L.a,1),B:mk(L.b,0),t:0,sa:0,sb:0,sp:1,ei:0,pos:"a",cr:5,ball:{x:.5,y:.5},mode:"play",tm:.5,last:performance.now(),subs:0,na:xiNames(L.a),nb:xiNames(L.b),...X};
+  d.showModal();mvPanel();[L.b,L.a].forEach(t=>mvSay(`<b>${nm(t)}</b> · ${TAC[tacOf(t)].n}: ${xiNames(t).map(n=>n.split(" ").pop()).join(", ")}`));mvSay(`Giải ${L.cn}: trận đấu bắt đầu!`);MV.raf=requestAnimationFrame(mvLoop);
 }
 function mvSay(t){const e=$("#mvc");if(e)e.insertAdjacentHTML("afterbegin",`<p>${t}</p>`)}
 function mvSp(k){if(k)MV.sp=k;else{if(MV.live)while(MV.min<90)tickMin(MV);MV.sa=MV.L.ga;MV.sb=MV.L.gb;MV.ei=MV.L.ev.length;MV.t=90;MV.mode="over"}}
@@ -254,7 +276,7 @@ function mvDraw(cv){
   c.beginPath();c.moveTo(W/2,m);c.lineTo(W/2,H-m);c.stroke();c.beginPath();c.arc(W/2,H/2,H*.13,0,7);c.stroke();
   [0,1].forEach(s=>{const bw=W*.14,bh=H*.5,gw=W*.05,gh=H*.24;c.strokeRect(s?W-m-bw:m,(H-bh)/2,bw,bh);c.strokeRect(s?W-m-gw:m,(H-gh)/2,gw,gh)});
   [[M.A,"#da251d"],[M.B,"#2b6cc4"]].forEach(([T,col])=>T.forEach((p,i)=>{c.beginPath();c.arc(X(p.x),Y(p.y),11,0,7);c.fillStyle=col;c.fill();c.strokeStyle="#fff";c.lineWidth=2;c.stroke();c.fillStyle="#fff";c.font="bold 11px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText(i+1,X(p.x),Y(p.y))}));
-  if(M.my){const T=M.my===M.L.a?M.A:M.B,l=lineupFor(M.my),pl=pool(M.my);c.fillStyle="#fff";c.font="10px sans-serif";T.forEach((p,i)=>{const q=l&&l.xi&&pl.find(x=>x.id===l.xi[i]);if(q)c.fillText(sn(q),X(p.x),Y(p.y)+20)})}
+  const lab=n=>n.split(" ").pop();c.fillStyle="#fff";c.font="10px sans-serif";[[M.A,M.na],[M.B,M.nb]].forEach(([T,N])=>T.forEach((p,i)=>{if(N&&N[i])c.fillText(lab(N[i]),X(p.x),Y(p.y)+20)}));
   if(M.mode==="play"){const p=(M.pos==="a"?M.A:M.B)[M.cr];c.strokeStyle="#ffcd3c";c.lineWidth=3;c.beginPath();c.arc(X(p.x),Y(p.y),15,0,7);c.stroke()}
   c.beginPath();c.arc(X(M.ball.x),Y(M.ball.y),6,0,7);c.fillStyle="#fff";c.fill();c.strokeStyle="#000";c.lineWidth=1;c.stroke();
 }
@@ -284,9 +306,9 @@ function natDo(id){
 // ---------- HÀNH ĐỘNG ----------
 function setClub(id){S.club=id;if(BIG.includes(id)&&S.budget<100)S.budget=250;save();render()}
 function tab(t){S.tab=t;render()}
-function buy(id){const p=P.find(x=>x.id===id);if(S.budget<p.price)return toast(`Thiếu tiền: cần ${money(p.price)}, CLB có ${money(S.budget)}.`);S.budget-=p.price;p.club=S.club;save();render();toast(`Đã mua ${p.name}.`)}
-function sell(id){const p=P.find(x=>x.id===id);S.budget+=p.price*.8;p.club="fa";save();render();toast(`Đã bán ${p.name}, thu ${money(p.price*.8)}.`)}
-function rest(){if(S.budget<.2)return toast("Không đủ €0.2M.");S.budget-=.2;squad(S.club).forEach(p=>p.st=100);save();render()}
+function buy(id){const p=P.find(x=>x.id===id);if(S.budget<p.price)return toast(`Thiếu tiền: cần ${money(p.price)}, CLB có ${money(S.budget)}.`);S.budget-=p.price;const n=squad(S.club).length;p.club=S.club;p.res=n>=SQ;save();render();toast(p.res?`Đã mua ${p.name}. Đội hình 1 đã đủ ${SQ} người nên cầu thủ được đưa xuống Đội hình 2.`:`Đã mua ${p.name}.`)}
+function sell(id){const p=P.find(x=>x.id===id);S.budget+=p.price*.8;p.club="fa";p.res=false;save();render();toast(`Đã bán ${p.name}, thu ${money(p.price*.8)}.`)}
+function rest(){if(S.budget<.2)return toast("Không đủ €0.2M.");S.budget-=.2;squadAll(S.club).forEach(p=>p.st=100);save();render()}
 function pickComp(id){S.comp=id;S.qc=null;render()}
 function cheat(k,v){
   if(k==="money")S.budget+=v;
@@ -316,7 +338,7 @@ function pinfo(id){const p=P.find(x=>x.id===id),d=$("#dlg"),l=STL[p.pos]||["Tố
   d.innerHTML=`<div style="display:flex;gap:14px;align-items:center"><div class=fc style="width:70px;padding:8px 0"><b class=num style="font-size:32px">${eff(p)}</b><small>${p.pos}</small></div><div><h3>${p.name}</h3>${p.name!==p.orig?`<span class=mu>${p.orig}</span><br>`:""}<span class=mu>${nm(p.club)}</span></div></div>
   <div style="text-align:center">${radar(l,v)}</div>
   <div class=rs style="grid-template-columns:1fr 1fr"><div><span class=mu>Quốc tịch</span><b>${p.nat}</b></div><div><span class=mu>Tuổi</span><b>${p.age}</b></div><div><span class=mu>OVR gốc</span><b>${p.ovr}</b></div><div><span class=mu>Phong độ</span><b>${FIC[p.form]} ${FM[p.form]}</b></div><div><span class=mu>Thể lực</span><b>${p.st}%</b></div><div><span class=mu>Giá trị</span><b>${money(p.price)}</b></div>${p.oNat!==VNAME&&isVN(p)?`<div><span class=mu>Quốc tịch gốc</span><b>${p.oNat}</b></div>`:""}${VL.includes(p.club)&&!isVN(p)?`<div><span class=mu>Cư trú tại VN</span><b>${p.yrs} năm</b></div>`:""}</div>
-  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class=ghost onclick=dlg.close()>Đóng</button>${cl&&!mine&&p.club!=="fa"?`<button class=pri onclick="dlg.close();buy(${p.id})">Mua ${money(p.price)}</button>`:""}${cl&&mine?`<button class=pri onclick="dlg.close();sell(${p.id})">Bán +${money(p.price*.8)}</button>`:""}</div>`;
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class=ghost onclick=dlg.close()>Đóng</button>${cl&&!mine&&p.club!=="fa"?`<button class=pri onclick="dlg.close();buy(${p.id})">Mua ${money(p.price)}</button>`:""}${cl&&mine?`<button class=ghost onclick="dlg.close();${p.res?"promote":"toRes"}(${p.id})">${p.res?"↑ Lên Đội 1":"↓ Xuống Đội 2"}</button>`:""}${cl&&mine?`<button class=pri onclick="dlg.close();sell(${p.id})">Bán +${money(p.price*.8)}</button>`:""}</div>`;
   d.showModal()}
 const sn=p=>p.name.split(" ").slice(-1)[0];
 const tid=()=>S.mode==="nat"?"vn":S.club;
@@ -329,12 +351,14 @@ function pk(id){const l=curLu(tid()),a=S.pick;
 function vTeam(){
   const id=tid(),pl=pool(id).sort((a,b)=>eff(b)-eff(a)),lu=curLu(id);
   if(!lu)return`<p class=mu>Cần ít nhất 11 cầu thủ. Sang tab Chuyển nhượng để mua thêm.</p>`;
+  const rs=id==="vn"?[]:P.filter(p=>p.club===id&&p.res).sort((a,b)=>eff(b)-eff(a));
+  const resCard=id==="vn"?"":`<div class="card tw" style="margin-top:12px"><h3 style="margin-bottom:6px">Đội hình 2 <span class=mu style="font-size:12px;font-weight:400">(${rs.length} cầu thủ · không đá các trận của Đội 1)</span></h3>${rs.length?`<table><tr><th>Vị trí<th>Tên<th class=r>Tuổi<th class=r>OVR<th></tr>${rs.map(p=>`<tr><td>${pb(p.pos)}<td><span class=lk onclick="pinfo(${p.id})">${p.name}</span><td class=r>${p.age}<td class=r><b class=num>${eff(p)}</b><td><button class=sm onclick="promote(${p.id})">↑ Lên Đội 1</button> <button class="sm pri" onclick="sell(${p.id})">Bán</button></tr>`).join("")}</table>`:`<span class=mu>Chưa có ai. Khi Đội hình 1 đủ ${SQ} người, cầu thủ mua thêm sẽ được đưa xuống đây.</span>`}</div>`;
   const sl=F[lu.f],X=lu.xi.map(i=>pl.find(p=>p.id===i)),bench=pl.filter(p=>!lu.xi.includes(p.id)).slice(0,id==="vn"?40:99);
-  return`<div class=bar><div><h2>${id==="vn"?"Đội tuyển Việt Nam":"Đội hình & Chiến thuật"}</h2><p class=hint style="margin:0">Bấm một cầu thủ rồi bấm cầu thủ thứ hai để đổi chỗ (sân ↔ dự bị). Đá sai vị trí bị trừ 7 OVR. Thẻ đỏ = sai vị trí.</p></div>
-  <div style="text-align:right"><span class=num style="font-size:34px;color:var(--gold)">${ovr(id)}</span><br><small class=mu>Sức mạnh đội hình</small></div></div>
+  return`<div class=bar><div><h2>${id==="vn"?"Đội tuyển Việt Nam":"Đội hình & Chiến thuật"}</h2><p class=hint style="margin:0">Bấm một cầu thủ rồi bấm cầu thủ thứ hai để đổi chỗ (sân ↔ dự bị). Đá sai vị trí bị trừ 7 OVR. Thẻ đỏ = sai vị trí. Chiến thuật hiện tại: <b>${TAC[tacOf(id)].n}</b>, ${TAC[tacOf(id)].d}</p></div>
+  <div style="text-align:right"><span class=num style="font-size:34px;color:var(--gold)">${ovr(id)}</span><br><small class=mu>Sức mạnh đội hình</small>${id==="vn"?"":`<br><small class=mu>Đội 1: ${pl.length}/${SQ} · Đội 2: ${rs.length}</small>`}</div></div>
   <div class=lu><div class=pitch>${sl.map(([pos,x,y],i)=>{const p=X[i];return`<div class="sl ${S.pick===p.id?"on":""} ${p.pos!==pos?"bad":""}" style="left:${y*100}%;top:${90-(x-.04)/.58*80}%" onclick="pk(${p.id})"><div class=fc><b class=num>${eff(p)}</b><small>${pos}</small></div><span class=lk onclick="event.stopPropagation();pinfo(${p.id})">${sn(p)}</span></div>`}).join("")}</div>
-  <div><div class=bar><select style="max-width:130px" onchange="setF(this.value)">${Object.keys(F).map(f=>`<option ${f===lu.f?"selected":""}>${f}</option>`).join("")}</select><button onclick=autoLu()>Tự xếp tốt nhất</button><select style="max-width:150px" onchange="setTac(this.value)">${[["atk","Chiến thuật: Tấn công"],["bal","Chiến thuật: Cân bằng"],["def","Chiến thuật: Phòng ngự"]].map(([k,v])=>`<option value=${k} ${tacOf(id)===k?"selected":""}>${v}</option>`).join("")}</select>${id!=="vn"?`<button onclick=rest()>Hồi thể lực (−€0.2M)</button>`:""}</div>
-  <div class="card tw bench"><table><tr><th>Dự bị<th>Tên<th>Thể lực<th class=r>OVR<th></tr>${bench.map(p=>`<tr class="${S.pick===p.id?"me":""}" onclick="pk(${p.id})"><td>${pb(p.pos)}<td><span class=lk onclick="event.stopPropagation();pinfo(${p.id})">${p.name}</span>${isVN(p)&&p.oNat!==VNAME?" ★":""}<td>${stam(p.st)}<td class=r><b class=num style="font-size:17px">${eff(p)}</b><td>${id!=="vn"?`<button class="sm pri" onclick="event.stopPropagation();sell(${p.id})">Bán</button>`:`<span class=mu>${nm(p.club)}</span>`}</tr>`).join("")}</table></div></div></div>`;
+  <div><div class=bar><select style="max-width:130px" onchange="setF(this.value)">${Object.keys(F).map(f=>`<option ${f===lu.f?"selected":""}>${f}</option>`).join("")}</select><button onclick=autoLu()>Tự xếp tốt nhất</button><select style="max-width:190px" onchange="setTac(this.value)" title="Chiến thuật">${Object.entries(TAC).map(([k,v])=>`<option value=${k} ${tacOf(id)===k?"selected":""}>${v.n}</option>`).join("")}</select>${id!=="vn"?`<button onclick=rest()>Hồi thể lực (−€0.2M)</button>`:""}</div>
+  <div class="card tw bench"><table><tr><th>Dự bị<th>Tên<th>Thể lực<th class=r>OVR<th></tr>${bench.map(p=>`<tr class="${S.pick===p.id?"me":""}" onclick="pk(${p.id})"><td>${pb(p.pos)}<td><span class=lk onclick="event.stopPropagation();pinfo(${p.id})">${p.name}</span>${isVN(p)&&p.oNat!==VNAME?" ★":""}<td>${stam(p.st)}<td class=r><b class=num style="font-size:17px">${eff(p)}</b><td>${id!=="vn"?`<button class="sm ghost" onclick="event.stopPropagation();toRes(${p.id})">↓ Đội 2</button> <button class="sm pri" onclick="event.stopPropagation();sell(${p.id})">Bán</button>`:`<span class=mu>${nm(p.club)}</span>`}</tr>`).join("")}</table></div>${resCard}</div></div>`;
 }
 function vNat(){
   const l=natCands().sort((a,b)=>b.yrs-a.yrs);
@@ -461,6 +485,7 @@ function render(){
   <div class=nx>${nxt()}</div>
   <div class=hs><div class=md><button class="${nat?"":"on"}" onclick="setMode('club')">⚽ CLB</button><button class="${nat?"on":""}" onclick="setMode('nat')">🇻🇳 ĐTQG</button></div><div><small>Ngân sách</small><b class=num>${money(S.budget)}</b></div><button class=cont onclick=playNext()>${c?"▶ Tiếp tục":"⏩ Mùa mới"}</button></div>`;
   $("#nav").innerHTML=T.map(t=>`<button class="${t[0]} ${t[0]===S.tab?"on":""}" onclick="tab('${t[0]}')"><span class=ic>${t[1]}</span>${t[2]}</button>`).join("")+(nat?"":`<label class=navl>Đổi CLB cầm quân<select onchange="setClub(this.value)">${clubs.map(i=>`<option value=${i} ${i===S.club?"selected":""}>${E[i][0]}</option>`).join("")}</select></label>`);
+  $("#nav").insertAdjacentHTML("beforeend",`<button class="ghost sm rst" onclick=resetAll()>↺ Reset về mùa 2026</button>`);
   $("#main").innerHTML=(T.find(t=>t[0]===S.tab)||T[0])[3]();
   flipRun(old);
 }

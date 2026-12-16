@@ -133,3 +133,4 @@ tr.flash td{animation:fl 1.4s}@keyframes fl{from{background:rgba(47,140,255,.4)}
 .sl2.drop{animation:drop .7s cubic-bezier(.2,.8,.2,1)}@keyframes drop{from{transform:translateY(-34px) scale(1.5);background:var(--gold);color:#000;opacity:.2}}
 @media(max-width:900px){#shell{grid-template-columns:1fr}#nav{flex-direction:row;overflow-x:auto;position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px}#nav button{white-space:nowrap}.navl{display:none}#hd{grid-template-columns:1fr}.hs{flex-wrap:wrap}.drb{grid-template-columns:1fr}.gg{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.rst{margin-top:auto;width:100%}.navl+.rst{margin-top:10px}

@@ -196,7 +196,25 @@ const RAW=[
 [35,"Kobbie Mainoo","Kobbie Mainoo","mu","MF","Anh","Anh",21,83,1,95,65,0],
 [36,"Harry Kane","Harry Kane","bayern","FW","Anh","Anh",33,90,3,95,100,0],
 [37,"Lautaro Martínez","Lautaro Martínez","inter","FW","Argentina","Argentina",28,88,1,95,110,0],
-[38,"Ousmane Dembélé","Ousmane Dembélé","psg","FW","Pháp","Pháp",29,89,3,95,100,0]
+[38,"Ousmane Dembélé","Ousmane Dembélé","psg","FW","Pháp","Pháp",29,89,3,95,100,0],
+[40,"Nguyễn Đình Bắc","Nguyễn Đình Bắc","cahn","FW",VNAME,VNAME,22,76,3,96,1.2,22],
+[41,"Nguyễn Tiến Linh","Nguyễn Tiến Linh","binhduong","FW",VNAME,VNAME,29,77,1,93,1.3,29],
+[42,"Nguyễn Văn Quyết","Nguyễn Văn Quyết","hanoi","MF",VNAME,VNAME,35,74,0,85,.6,35],
+[43,"Nguyễn Công Phượng","Nguyễn Công Phượng","hcmc","FW",VNAME,VNAME,31,74,0,90,.8,31],
+[44,"Phan Văn Đức","Phan Văn Đức","slna","MF",VNAME,VNAME,30,75,1,92,.9,30],
+[45,"Đỗ Duy Mạnh","Đỗ Duy Mạnh","hanoi","DF",VNAME,VNAME,30,76,0,92,.9,30],
+[46,"Nguyễn Thành Chung","Nguyễn Thành Chung","hanoi","DF",VNAME,VNAME,29,75,0,93,.8,29],
+[47,"Quế Ngọc Hải","Quế Ngọc Hải","hcmc","DF",VNAME,VNAME,33,73,0,88,.5,33],
+[48,"Trần Nguyên Mạnh","Trần Nguyên Mạnh","namdinh","GK",VNAME,VNAME,35,75,0,90,.5,35],
+[49,"Nguyễn Văn Toàn","Nguyễn Văn Toàn","hagl","FW",VNAME,VNAME,30,73,0,91,.6,30],
+[50,"Vũ Văn Thanh","Vũ Văn Thanh","hagl","DF",VNAME,VNAME,30,74,0,92,.6,30],
+[51,"Nhâm Mạnh Dũng","Nhâm Mạnh Dũng","thecong","MF",VNAME,VNAME,26,74,1,94,.8,26],
+[52,"Hồ Tấn Tài","Hồ Tấn Tài","hcmc","DF",VNAME,VNAME,28,73,0,93,.6,28],
+[53,"Bùi Tiến Dũng","Bùi Tiến Dũng","hanoi","GK",VNAME,VNAME,29,74,0,92,.6,29],
+[54,"Nguyễn Thanh Bình","Nguyễn Thanh Bình","thecong","FW",VNAME,VNAME,25,74,1,95,.8,25],
+[55,"Lê Phạm Thành Long","Lê Phạm Thành Long","cahn","MF",VNAME,VNAME,28,75,1,94,.9,28],
+[56,"Nguyễn Hai Long","Nguyễn Hai Long","hanoi","MF",VNAME,VNAME,25,75,1,95,.9,25],
+[57,"Phạm Xuân Mạnh","Phạm Xuân Mạnh","slna","DF",VNAME,VNAME,30,74,0,92,.6,30]
 ];
 
 // Phân bổ 48 suất World Cup theo khu vực: g = số bảng, d = vé trực tiếp, p = suất vào play-off liên lục địa
