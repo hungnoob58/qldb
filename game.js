@@ -14,7 +14,7 @@ const flag=(id,w=20)=>{const k=ISO[id]||id;return`<img class=fl src="https://fla
 const nm=id=>E[id]?(E[id][2]?flag(id)+" ":"")+E[id][0]:"Tự do";
 const nmt=id=>E[id]?E[id][0]:"Tự do";
 const squad=id=>P.filter(p=>p.club===id&&!p.res),squadAll=id=>P.filter(p=>p.club===id),SQ=25;
-const eff=p=>Math.min(99,p.ovr+p.form);
+const eff=p=>Math.min(S.cap||99,p.ovr+p.form);
 const isVN=p=>p.nat===VNAME;
 const u=id=>id===S.club||id==="vn";
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -128,7 +128,7 @@ function userNote(r,c){
   const f=my===r.a?r.ga:r.gb,g=my===r.a?r.gb:r.ga,sc=r.ev.filter(e=>e.t===(my===r.a?"a":"b")).map(e=>`${e.n} ${e.m}'`);
   const w=f>g||r.pen===my;S.budget+=f>g?1.5:f===g?.5:0;
   S.log.unshift(`<b>[${c.n}] ${nm(r.a)} ${r.ga}-${r.gb} ${nm(r.b)}</b>${r.pen?` (pen: ${nm(r.pen)} thắng)`:""} ${w?"✅":f===g?"🟰":"❌"}${sc.length?`<br><span class=mu>⚽ ${sc.join(", ")}</span>`:""}`);
-  if(my!=="vn")squad(my).forEach(p=>p.st=Math.max(50,p.st-4));
+  if(my!=="vn"&&!S.stam)squad(my).forEach(p=>p.st=Math.max(50,p.st-4));
 }
 function stepW(c,st){
   const res=[],play=(a,b,ko,tab)=>{const r=sim(a,b,ko);if(tab)apTab(tab,r);userNote(r,c);res.push(r);return r};
@@ -190,7 +190,7 @@ function recGoals(res,c){const m=(S.gs=S.gs||{})[c.id]=(S.gs[c.id]||{});
   const add=(n,t)=>{if(n.startsWith("Cầu thủ số"))return;const k=n+"|"+t;m[k]=(m[k]||0)+1};
   res.forEach(r=>{if(r.ev)r.ev.forEach(e=>add(e.n,e.t==="a"?r.a:r.b));else{for(let i=0;i<r.ga;i++)add(scorer(r.a),r.a);for(let i=0;i<r.gb;i++)add(scorer(r.b),r.b)}})}
 function prog(p){const a=p.age,d=a<=23?Math.floor(Math.random()*4):a<=28?Math.floor(Math.random()*3)-1:a<=32?-Math.floor(Math.random()*3):-1-Math.floor(Math.random()*3);
-  const o=Math.max(40,Math.min(99,p.ovr+d));p.price=+Math.max(.1,p.price*(1+(o-p.ovr)*.08)).toFixed(1);p.ovr=o;p.form=0}
+  const o=Math.max(40,Math.min(S.cap||99,p.ovr+d));p.price=+Math.max(.1,p.price*(1+(o-p.ovr)*.08)).toFixed(1);p.ovr=o;p.form=0}
 function newSeasonAsk(){if(confirm("Sang mùa giải mới? Bảng đấu được làm mới, cầu thủ thêm 1 tuổi và thay đổi chỉ số, CLB nhận tiền tài trợ."))newSeason()}
 function playQuick(){const c=C.find(x=>x.id===S.comp);S.last=null;step(c);save();render()}
 // ---------- TRẬN ĐẤU TRỰC TIẾP ----------
@@ -291,7 +291,7 @@ function regen(p,id){const vl=VL.includes(p.club),base=E[p.club]?E[p.club][1]:68
 function newSeason(q){
   S.season++;S.gs={};S.fr0={...S.fr};S.last=null;S.budget+=Math.round(ovr(S.club)/8*10)/10;
   let nid=P.reduce((m,p)=>Math.max(m,p.id),0)+1;const born=[];
-  P.forEach(p=>{p.age++;prog(p);p.st=100;if(!isVN(p)&&VL.includes(p.club))p.yrs++;
+  P.forEach(p=>{p.st=100;if(!isVN(p)&&VL.includes(p.club))p.yrs++;if(S.imm||p.imm)return;p.age++;prog(p);
     if(p.club==="fa"){if(p.age>=40)p.dead=1}else if(p.age>=39||p.age>=34&&Math.random()<(p.age-33)*.2){p.dead=1;born.push(regen(p,nid++))}});
   P=P.filter(p=>!p.dead);P.push(...born.map(b=>b.n));
   Object.values(S.lu).forEach(l=>{if(l&&l.xi)l.xi=l.xi.map(i=>{const b=born.find(x=>x.old===i);return b?b.n.id:i})});
@@ -331,19 +331,10 @@ function natDo(id){
 // ---------- HÀNH ĐỘNG ----------
 function setClub(id){S.club=id;if(BIG.includes(id)&&S.budget<100)S.budget=250;save();render()}
 function tab(t){S.tab=t;render()}
-function buy(id){const p=P.find(x=>x.id===id);if(S.budget<p.price)return toast(`Thiếu tiền: cần ${money(p.price)}, CLB có ${money(S.budget)}.`);S.budget-=p.price;const n=squad(S.club).length;p.club=S.club;p.res=n>=SQ;save();render();toast(p.res?`Đã mua ${p.name}. Đội hình 1 đã đủ ${SQ} người nên cầu thủ được đưa xuống Đội hình 2.`:`Đã mua ${p.name}.`)}
+function buy(id){const p=P.find(x=>x.id===id);if(S.budget<(S.fb?0:p.price))return toast(`Thiếu tiền: cần ${money(p.price)}, CLB có ${money(S.budget)}.`);S.budget-=S.fb?0:p.price;const n=squad(S.club).length;p.club=S.club;p.res=n>=SQ;save();render();toast(p.res?`Đã mua ${p.name}. Đội hình 1 đã đủ ${SQ} người nên cầu thủ được đưa xuống Đội hình 2.`:`Đã mua ${p.name}.`)}
 function sell(id){const p=P.find(x=>x.id===id);S.budget+=p.price*.8;p.club="fa";p.res=false;save();render();toast(`Đã bán ${p.name}, thu ${money(p.price*.8)}.`)}
 function rest(){if(S.budget<.2)return toast("Không đủ €0.2M.");S.budget-=.2;squadAll(S.club).forEach(p=>p.st=100);save();render()}
 function pickComp(id){S.comp=id;S.qc=null;render()}
-function cheat(k,v){
-  if(k==="money")S.budget+=v;
-  if(k==="max")squad(S.club).forEach(p=>{p.ovr=99;p.form=3;p.st=100});
-  if(k==="free")S.free=true;
-  if(k==="win")S.win=!S.win;
-  if(k==="apply"){const p=P.find(x=>x.id===S.sel);p.ovr=Math.min(99,Math.max(1,+$("#c-ovr").value||p.ovr));p.form=+$("#c-form").value;p.name=$("#c-name").value.trim()||p.name;toast("Đã cập nhật "+p.name)}
-  if(k==="reset"&&confirm("Xóa toàn bộ tiến trình?")){localStorage.removeItem(SAVE);location.reload();return}
-  save();render();
-}
 
 // ---------- GIAO DIỆN ----------
 const pb=p=>`<span class="b ${p}">${p}</span>`;
@@ -356,9 +347,9 @@ const logo=(c,s=64)=>{const[bg,fg,ab,arc]=LG[c.id]||["#173a30","#ffcd3c",c.n.sli
 const crest=(id,s=48)=>{let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))%360;const vn=id==="vn",ini=vn?"★":E[id][0].replace(/[^\p{L}\s]/gu,"").split(/\s+/).map(w=>w[0]).join("").slice(0,3).toUpperCase();
   return`<svg width=${s} height=${s} viewBox="0 0 100 100" role=img aria-label="${E[id][0]}"><path d="M10,8 H90 V50 Q90,85 50,96 Q10,85 10,50 Z" fill="${vn?"#da251d":`hsl(${h},55%,32%)`}" stroke="#e8efe4" stroke-width=4 /><path d="M10,8 H90 V34 H10 Z" fill="${vn?"#ffcd3c":`hsl(${(h+40)%360},70%,55%)`}"/><text x=50 y=${vn?74:70} text-anchor=middle font-size=${vn?44:ini.length>2?26:32} font-weight=700 fill="${vn?"#ffcd3c":"#fff"}" font-family="Barlow Condensed,sans-serif">${ini}</text></svg>`};
 const STL={GK:["Phản xạ","Bắt bóng","Phát bóng","Chọn vị trí","Tốc độ","Thể chất"]},STW={FW:[2,6,-4,3,-22,-2],MF:[-1,-4,5,3,-8,-1],DF:[-2,-18,-4,-8,5,4],GK:[-10,5,-6,6,3,-2]};
-function pstats(p){let h=(p.id*2654435761)>>>0;return STW[p.pos].map(x=>{h=(h*1103515245+12345)>>>0;return Math.max(25,Math.min(99,p.ovr+x+((h>>>16)%9)-4))})}
+function pstats(p){let h=(p.id*2654435761)>>>0;return STW[p.pos].map(x=>{h=(h*1103515245+12345)>>>0;return Math.max(25,Math.min(S.cap||99,p.ovr+x+((h>>>16)%9)-4))})}
 function radar(l,v){const pt=(i,k)=>{const a=(-90+60*i)*Math.PI/180;return[90+Math.cos(a)*52*k,90+Math.sin(a)*52*k]},ring=k=>[0,1,2,3,4,5].map(i=>pt(i,k).join(",")).join(" ");
-  return`<svg viewBox="0 0 180 180" width=220><polygon points="${ring(1)}" fill=none stroke="var(--line)" /><polygon points="${ring(.5)}" fill=none stroke="var(--line)" />${[0,1,2,3,4,5].map(i=>`<line x1=90 y1=90 x2=${pt(i,1)[0]} y2=${pt(i,1)[1]} stroke="var(--line)" />`).join("")}<polygon points="${v.map((x,i)=>pt(i,x/100).join(",")).join(" ")}" fill="rgba(255,205,60,.35)" stroke="var(--gold)" stroke-width=2 />${l.map((t,i)=>{const[x,y]=pt(i,1.32);return`<text x=${x} y=${y} font-size=9 fill="var(--mu)" text-anchor=middle dominant-baseline=middle>${t} ${v[i]}</text>`}).join("")}</svg>`}
+  return`<svg viewBox="0 0 180 180" width=220><polygon points="${ring(1)}" fill=none stroke="var(--line)" /><polygon points="${ring(.5)}" fill=none stroke="var(--line)" />${[0,1,2,3,4,5].map(i=>`<line x1=90 y1=90 x2=${pt(i,1)[0]} y2=${pt(i,1)[1]} stroke="var(--line)" />`).join("")}<polygon points="${v.map((x,i)=>pt(i,Math.min(1.25,x/100)).join(",")).join(" ")}" fill="rgba(255,205,60,.35)" stroke="var(--gold)" stroke-width=2 />${l.map((t,i)=>{const[x,y]=pt(i,1.32);return`<text x=${x} y=${y} font-size=9 fill="var(--mu)" text-anchor=middle dominant-baseline=middle>${t} ${v[i]}</text>`}).join("")}</svg>`}
 function pinfo(id){const p=P.find(x=>x.id===id),d=$("#dlg"),l=STL[p.pos]||["Tốc độ","Dứt điểm","Chuyền","Rê bóng","Phòng ngự","Thể chất"],v=pstats(p),cl=S.mode==="club",mine=p.club===S.club;
   d.innerHTML=`<div style="display:flex;gap:14px;align-items:center"><div class=fc style="width:70px;padding:8px 0"><b class=num style="font-size:32px">${eff(p)}</b><small>${p.pos}</small></div><div><h3>${p.name}</h3>${p.name!==p.orig?`<span class=mu>${p.orig}</span><br>`:""}<span class=mu>${nm(p.club)}</span></div></div>
   <div style="text-align:center">${radar(l,v)}</div>
@@ -499,16 +490,51 @@ function drNext(){if(!DR||DR.busy)return;const D=DR.st.dr,x=D.seq.filter(y=>!y.p
 function drAuto(){if(!DR)return;DR.auto=!DR.auto;$("#dra").textContent=DR.auto?"⏸ Dừng tự động":"▶ Tự động";if(DR.auto)drNext()}
 function drSkip(){if(!DR)return;DR.tk++;DR.busy=0;DR.st.dr.seq.forEach(x=>drPlace(x,1));drFin()}
 function drDone(){if(!DR)return;applyDraw(DR.st);const d=$("#dr");save();d.close();render();toast("Đã chốt các bảng đấu.")}
+const CHS=[["imm","♾️","Bất tử toàn bộ","Không ai già đi, giảm chỉ số hay giải nghệ khi sang mùa mới."],["win","⚡","Auto thắng 5-0","Đội của bạn luôn thắng 5-0 mọi trận."],["free","🛂","Mở khóa nhập tịch","Bỏ điều kiện 5 năm cư trú và phí hồ sơ."],["fb","🆓","Mua cầu thủ miễn phí","Chuyển nhượng không tốn tiền."],["stam","🔋","Thể lực vô hạn","Cầu thủ không mất thể lực sau mỗi trận."]];
+const chv=id=>$("#"+id).value;
+function chTog(k){S[k]=!S[k];save();render()}
+function chCap(v){const n=Math.max(99,Math.min(999,Math.round(v!=null?v:(+chv("cap")||99))));S.cap=n;save();render();toast(`Giới hạn OVR: ${n}`)}
+function chDo(k,v){const my=P.filter(p=>p.club===S.club),vn=P.filter(isVN),cap=S.cap||99;
+  if(k==="money")S.budget+=v;
+  if(k==="max")(v?vn:my).forEach(p=>{p.ovr=cap;p.form=3;p.st=100});
+  if(k==="fit")[...my,...vn].forEach(p=>{p.st=100;p.form=3});
+  if(k==="imm")(v?vn:my).forEach(p=>p.imm=true);
+  if(k==="finish"){const c=C.find(x=>x.id===S.comp);let g=0;while(!done(c)&&g++<80)step(c)}
+  save();render();toast("Đã áp dụng.")}
+function chSearch(){S.cq=chv("cq");render()}
+function chPick(id){S.sel=id;render()}
+function chRandName(){$("#n-name").value=genName(chv("n-club"))}
+function chRead(pre,p){return{name:chv(pre+"-name").trim()||p.name,pos:chv(pre+"-pos"),club:chv(pre+"-club"),nat:chv(pre+"-nat").trim()||p.nat,oNat:chv(pre+"-onat").trim()||p.oNat,age:Math.max(15,Math.min(60,+chv(pre+"-age")||p.age)),ovr:Math.max(1,Math.min(S.cap||99,+chv(pre+"-ovr")||p.ovr||70)),form:+chv(pre+"-form"),st:Math.max(1,Math.min(100,+chv(pre+"-st")||100)),price:Math.max(0,+chv(pre+"-price")||0),yrs:Math.max(0,+chv(pre+"-yrs")||0),imm:!!$("#"+pre+"-imm").checked}}
+function chApply(){const p=P.find(x=>x.id===S.sel);if(!p)return;const was=p.club,o=chRead("e",p);Object.assign(p,o);
+  if(p.club!==was)p.res=p.club===S.club&&squad(S.club).filter(x=>x!==p).length>=SQ;save();render();toast("Đã cập nhật "+p.name)}
+function chCreate(){const o=chRead("n",{name:"Cầu thủ mới",nat:VNAME,oNat:VNAME,age:20}),id=P.reduce((m,p)=>Math.max(m,p.id),0)+1;
+  const p={id,orig:o.name,...o,res:o.club===S.club&&squad(S.club).length>=SQ};P.push(p);S.sel=id;S.cq=p.name;save();render();toast(`Đã tạo ${p.name} (${nmt(p.club)})${p.res?" – xuống Đội hình 2":""}.`)}
+function chDel(){const p=P.find(x=>x.id===S.sel);if(!p||!confirm(`Xóa vĩnh viễn ${p.name}?`))return;P=P.filter(x=>x!==p);S.sel=P[0].id;save();render();toast("Đã xóa.")}
+function cheat(k){if(k==="reset")resetAll()}
 function vCh(){
-  const p=P.find(x=>x.id===S.sel)||P[0];
-  return`<div class=ch><div class=bar><h2 style="color:var(--cheat)">Cheat & Test</h2><button class=ghost onclick="cheat('reset')">Xóa save, chơi lại</button></div>
-  <div class=cg><button class=cheatb onclick="cheat('money',100)">+€100M</button><button class=cheatb onclick="cheat('money',1000)">+€1,000M</button><button class=cheatb onclick="cheat('max')">Max OVR 99 toàn đội</button>
-  <button class=cheatb onclick="cheat('free')" ${S.free?"disabled":""}>${S.free?"Đã mở khóa nhập tịch":"Bỏ điều kiện nhập tịch"}</button><button class=cheatb onclick="cheat('win')">Auto thắng 5-0: ${S.win?"BẬT":"TẮT"}</button><button class=cheatb onclick=newSeason()>Sang mùa giải mới</button></div>
-  <div class=card><h3 style="margin-bottom:10px">Chỉnh cầu thủ bất kỳ</h3>
-  <select onchange="S.sel=+this.value;render()">${P.map(x=>`<option value=${x.id} ${x.id===p.id?"selected":""}>${x.name} (${nmt(x.club)})</option>`).join("")}</select>
-  <div class=cg style="margin-top:10px"><label>OVR (1–99)<input id=c-ovr type=number min=1 max=99 value=${p.ovr}></label>
-  <label>Phong độ<select id=c-form>${Object.entries(FM).map(([k,v])=>`<option value=${k} ${+k===p.form?"selected":""}>${FIC[k]} ${v}</option>`).join("")}</select></label>
-  <label>Tên<input id=c-name value="${p.name}"></label></div><button class=cheatb onclick="cheat('apply')">Áp dụng</button></div></div>`;
+  const p=P.find(x=>x.id===S.sel)||P[0],cap=S.cap||99,cl=Object.keys(E).filter(i=>!E[i][2]),q=(S.cq||"").toLowerCase().trim(),
+  res=q?P.filter(x=>(x.name+" "+x.orig+" "+nmt(x.club)).toLowerCase().includes(q)).sort((a,b)=>b.ovr-a.ovr).slice(0,10):[];
+  const fld=(pre,v)=>`<label>Tên<input id=${pre}-name value="${v.name}"></label>
+  <label>Vị trí<select id=${pre}-pos>${["GK","DF","MF","FW"].map(x=>`<option ${x===v.pos?"selected":""}>${x}</option>`).join("")}</select></label>
+  <label>CLB<select id=${pre}-club>${cl.map(i=>`<option value=${i} ${i===v.club?"selected":""}>${E[i][0]}</option>`).join("")}<option value=fa ${v.club==="fa"?"selected":""}>Tự do (chưa có CLB)</option></select></label>
+  <label>Quốc tịch<input id=${pre}-nat value="${v.nat}"></label><label>Quốc tịch gốc<input id=${pre}-onat value="${v.oNat}"></label>
+  <label>Tuổi<input id=${pre}-age type=number min=15 max=60 value=${v.age}></label><label>OVR (tối đa ${cap})<input id=${pre}-ovr type=number min=1 max=${cap} value=${v.ovr}></label>
+  <label>Phong độ<select id=${pre}-form>${Object.entries(FM).map(([k,t])=>`<option value=${k} ${+k===v.form?"selected":""}>${FIC[k]} ${t}</option>`).join("")}</select></label>
+  <label>Thể lực (%)<input id=${pre}-st type=number min=1 max=100 value=${v.st}></label><label>Giá trị (€M)<input id=${pre}-price type=number min=0 step=.1 value=${v.price}></label>
+  <label>Năm cư trú ở VN<input id=${pre}-yrs type=number min=0 max=40 value=${v.yrs}></label>
+  <label class=ck><input id=${pre}-imm type=checkbox ${v.imm?"checked":""}> ♾️ Bất tử (không già đi, không giải nghệ)</label>`;
+  const nw={name:"",pos:"FW",club:S.club,nat:VNAME,oNat:VNAME,age:20,ovr:Math.min(cap,85),form:3,st:100,price:5,yrs:0,imm:false};
+  return`<div class=chx><div class=bar><div><h2 style="color:var(--cheat)">🧪 Trung tâm Cheat</h2><span class=mu>Mọi thay đổi có hiệu lực ngay và được lưu tự động.</span></div></div>
+  <div class=chg>
+  <div class=card><h3>⚙️ Công tắc</h3>${CHS.map(([k,ic,t,d])=>`<label class=sw><input type=checkbox ${S[k]?"checked":""} onchange="chTog('${k}')"><i></i><span><b>${ic} ${t}</b><small>${d}</small></span></label>`).join("")}</div>
+  <div class=card><h3>📈 Giới hạn chỉ số</h3><p class=hint style="margin:0 0 8px">Mặc định OVR tối đa 99. Nâng giới hạn để tạo siêu cầu thủ vượt 99, thẻ cầu thủ, trận đấu và sự phát triển hằng mùa đều tính theo giới hạn mới.</p><div style="display:flex;gap:8px"><input id=cap type=number min=99 max=999 value=${cap}><button class=cheatb onclick=chCap()>Đặt giới hạn</button></div><div class=chq><button class=ghost onclick="chCap(120)">120</button><button class=ghost onclick="chCap(150)">150</button><button class=ghost onclick="chCap(200)">200</button><button class=ghost onclick="chCap(99)">Mặc định 99</button></div></div>
+  <div class=card><h3>💰 Tiền & đội hình</h3><div class=chq style="margin:0 0 8px"><button class=cheatb onclick="chDo('money',100)">+€100M</button><button class=cheatb onclick="chDo('money',1000)">+€1 tỷ</button><button class=cheatb onclick="chDo('money',10000)">+€10 tỷ</button></div><div class=chq><button class=cheatb onclick="chDo('max',0)">Max OVR cả CLB</button><button class=cheatb onclick="chDo('max',1)">Max OVR đội tuyển VN</button><button class=cheatb onclick="chDo('fit')">Hồi đầy thể lực & phong độ</button><button class=cheatb onclick="chDo('imm',0)">♾️ Bất tử cả CLB</button><button class=cheatb onclick="chDo('imm',1)">♾️ Bất tử đội tuyển VN</button></div></div>
+  <div class=card><h3>⏩ Thời gian & giải đấu</h3><div class=chq style="margin:0"><button class=cheatb onclick="newSeasonAsk()">Sang mùa mới</button><button class=cheatb onclick="skipDlg()">Giả lập nhiều năm</button><button class=cheatb onclick="chDo('finish')">Hoàn tất giải đang chọn</button></div></div></div>
+  <div class=chg2><div class=card><h3>🔎 Sửa cầu thủ bất kỳ</h3><div style="display:flex;gap:8px"><input id=cq placeholder="Gõ tên cầu thủ hoặc CLB rồi Enter" value="${S.cq||""}" onkeydown="if(event.key==='Enter')chSearch()"><button class=cheatb onclick=chSearch()>Tìm</button></div>
+  ${res.length?`<div class=chl>${res.map(x=>`<div class="${x.id===p.id?"on":""}" onclick="chPick(${x.id})"><span>${pb(x.pos)} ${x.name}</span><span class=mu>${nmt(x.club)} · ${x.age}t</span><b class=num>${x.ovr}</b></div>`).join("")}</div>`:q?`<p class=mu>Không tìm thấy.</p>`:""}
+  <p class=hint style="margin:10px 0 0">Đang chỉnh: <b>${p.name}</b> (${nmt(p.club)})</p><div class=chf>${fld("e",p)}</div><div class=chq style="margin:0"><button class=cheatb onclick=chApply()>💾 Áp dụng</button><button class=ghost onclick=chDel()>🗑 Xóa cầu thủ</button></div></div>
+  <div class=card><h3>✨ Tạo cầu thủ mới</h3><p class=hint style="margin:0">Tạo cầu thủ tùy chỉnh và đưa thẳng vào CLB chọn bên dưới. Nếu là CLB của bạn mà Đội 1 đã đủ ${SQ} người thì cầu thủ xuống Đội hình 2.</p><div class=chf>${fld("n",nw)}</div><div class=chq style="margin:0"><button class=cheatb onclick=chCreate()>✨ Tạo cầu thủ</button><button class=ghost onclick=chRandName()>🎲 Tên ngẫu nhiên</button></div></div></div>
+  <div class=card style="margin-top:14px;border-color:var(--red)"><h3 style="color:var(--red)">⚠️ Vùng nguy hiểm</h3><button class=ghost onclick=resetAll()>↺ Reset toàn bộ về mùa 2026</button></div></div>`;
 }
 const TB={club:[["squad","📋","Đội hình",vTeam],["mk","💶","Chuyển nhượng",vMk],["cp","🏆","Giải đấu",vCp],["ch","🧪","Cheat",vCh]],nat:[["squad",flag("vn",18),"Đội tuyển",vTeam],["nat","🛂","Nhập tịch",vNat],["cp","🏆","Giải đấu",vCp],["rk","📊","BXH thế giới",vRank],["ch","🧪","Cheat",vCh]]};
 function mainComp(){const nat=S.mode==="nat",L=C.filter(x=>(x.g==="Đội tuyển")===nat&&x.t.some(u)&&!done(x));return L.find(x=>x.id===S.comp)||L[0]}
