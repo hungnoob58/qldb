@@ -134,3 +134,23 @@ tr.flash td{animation:fl 1.4s}@keyframes fl{from{background:rgba(47,140,255,.4)}
 @media(max-width:900px){#shell{grid-template-columns:1fr}#nav{flex-direction:row;overflow-x:auto;position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px}#nav button{white-space:nowrap}.navl{display:none}#hd{grid-template-columns:1fr}.hs{flex-wrap:wrap}.drb{grid-template-columns:1fr}.gg{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .rst{margin-top:auto;width:100%}.navl+.rst{margin-top:10px}
+
+.fl{height:auto;vertical-align:-.15em;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.fcode{display:inline-block;font-size:9px;font-weight:700;background:var(--line);border-radius:3px;padding:1px 4px;margin-right:2px;vertical-align:1px}
+.bk{display:grid;column-gap:34px;overflow-x:auto;padding:6px 4px 18px}
+.bh{font-size:12px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.06em;align-self:center}
+.bm{position:relative;display:flex;align-items:center}
+.mc{width:100%;background:var(--s1);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.mc .tr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 9px;height:22px;font-size:12.5px}
+.mc .tr+.tr{border-top:1px solid var(--line)}
+.mc .tr.w{font-weight:700}.mc .tr.l{opacity:.42}.mc .tr.me{background:rgba(242,184,75,.15)}
+.mc .tn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc sup{color:var(--gold);margin-left:1px}
+.mc.champ2{padding:14px;text-align:center;font-weight:700;color:var(--gold);border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,184,75,.2)}
+.bm.up::after,.bm.dn::after{content:"";position:absolute;left:100%;width:17px;height:var(--h);border:2px solid #3a4866}
+.bm.up::after{top:50%;border-left:0;border-bottom:0}.bm.dn::after{bottom:50%;border-left:0;border-top:0}
+.bm.has::before{content:"";position:absolute;right:100%;top:50%;width:17px;border-top:2px solid #3a4866}
+.bm.fresh .mc{animation:slin .5s both;animation-delay:calc(var(--i)*60ms)}
+.rcols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,260px);gap:16px;overflow-x:auto;padding-bottom:10px}
+.rcols>div{display:grid;gap:8px;align-content:start}.rcols h4{margin:0 0 2px;font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+.rcols>div.fresh>div{animation:slin .5s both;animation-delay:calc(var(--i)*70ms)}
+.dcard .big .fl{width:56px}
