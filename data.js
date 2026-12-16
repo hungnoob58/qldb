@@ -152,10 +152,10 @@ const C=[
 {id:"l1",n:"Ligue 1",k:"l",g:"Châu Âu",pz:18,t:["psg","marseille","monaco","lille","lyon","nice"]},
 {id:"cl",n:"Champions League",k:"c",g:"Cúp châu lục",pz:60,t:["real","mancity","arsenal","liverpool","barca","bayern","psg","inter","leverkusen","atletico","milan","dortmund","chelsea","juve","napoli","mu"]},
 {id:"acle",n:"AFC Champions League Elite",k:"c",g:"Cúp châu lục",pz:12,t:["cahn","namdinh","alhilal","alnassr","kobe","urawa","ulsan","buriram","shport","johor"]},
-{id:"aff",n:"AFF Cup",k:"l",g:"Đội tuyển",pz:4,t:["vn","th","id","my","ph","sg","mm","kh"]},
-{id:"sea",n:"SEA Games",k:"c",g:"Đội tuyển",pz:3,t:["vn","th","id","my","ph","mm","kh","la"]},
-{id:"ac",n:"Asian Cup 24 đội",k:"w",g:"Đội tuyển",pz:15,ko:16,t:["vn","jp","kr","ir","au","sa","qa","uz","th","id","iq","jo","cn","ae","om","my","sy","bh","ps","kg","in","lb","tj","kw"]},
-{id:"wc",n:"World Cup 48 đội",k:"w",g:"Đội tuyển",pz:50,ko:32,cf:1,t:[]}
+{id:"aff",n:"AFF Cup",k:"l",ev:[2,0],g:"Đội tuyển",pz:4,t:["vn","th","id","my","ph","sg","mm","kh"]},
+{id:"sea",n:"SEA Games",k:"c",ev:[2,1],g:"Đội tuyển",pz:3,t:["vn","th","id","my","ph","mm","kh","la"]},
+{id:"ac",n:"Asian Cup 24 đội",k:"w",ev:[4,3],g:"Đội tuyển",pz:15,ko:16,t:["vn","jp","kr","ir","au","sa","qa","uz","th","id","iq","jo","cn","ae","om","my","sy","bh","ps","kg","in","lb","tj","kw"]},
+{id:"wc",n:"World Cup 48 đội",k:"w",ev:[4,2],g:"Đội tuyển",pz:50,ko:32,cf:1,t:[]}
 ];
 
 // Cầu thủ: id, tên thi đấu, tên gốc, CLB, vị trí, quốc tịch, quốc tịch gốc, tuổi, OVR, phong độ(+3/+1/0/-2), thể lực, giá(€M), năm ở VN
@@ -223,7 +223,11 @@ uefa:{n:"Châu Âu",g:6,d:16,p:0,t:["fr","es","en","pt","de","nl","be","hr","it"
 caf:{n:"Châu Phi",g:4,d:9,p:1,t:["ma","sn","eg","ng","ci","cm","dz","tn","gh","za","ml","cd"],rule:"12 đội chia 4 bảng × 3 đội. Nhất, nhì mỗi bảng và đội hạng ba xuất sắc nhất giành 9 vé; hạng ba tốt thứ hai vào play-off liên lục địa."},
 afc:{n:"Châu Á",g:4,d:8,p:1,t:["vn","jp","kr","ir","au","sa","qa","uz","th","id","iq","jo","cn","ae","om","my","sy","bh","ps","kg","in","lb","tj","kw"],rule:"24 đội chia 4 bảng × 6 đội. 4 nhất bảng và 4 nhì bảng giành 8 vé; hạng ba xuất sắc nhất vào play-off liên lục địa."},
 conmebol:{n:"Nam Mỹ",g:1,d:6,p:1,t:["ar","br","uy","co","ec","py","cl","pe","ve","bo"],rule:"10 đội đá vòng tròn một lượt. Top 6 giành vé, đội hạng 7 vào play-off liên lục địa."},
-concacaf:{n:"Bắc & Trung Mỹ",g:2,d:3,p:2,host:["us","mx","ca"],t:["pa","jm","cr","hn","ht","cw","sv"],rule:"Mỹ, Mexico, Canada là chủ nhà, tự động dự World Cup. 7 đội còn lại chia 2 bảng (4 và 3 đội): 2 nhất bảng cùng nhì xuất sắc nhất giành 3 vé; 2 đội kế tiếp vào play-off liên lục địa."},
+concacaf:{n:"Bắc & Trung Mỹ",g:2,d:6,p:2,t:["us","mx","ca","pa","jm","cr","hn","ht","cw","sv"],rule:"10 đội chia 2 bảng. Xếp hạng chung theo vị trí trong bảng: 6 đội đầu giành vé (đội chủ nhà thuộc khu vực nếu có thì tự động dự và không phải đá vòng loại), 2 đội kế tiếp vào play-off liên lục địa."},
 ofc:{n:"Châu Đại Dương",g:1,d:1,p:1,t:["nz","nc","fj","sb"],rule:"4 đội đá vòng tròn một lượt. Nhất bảng giành vé, nhì bảng vào play-off liên lục địa."}};
 const PORULE="Play-off liên lục địa: 6 đội (1 Á, 1 Phi, 1 Nam Mỹ, 2 Bắc Trung Mỹ, 1 Châu Đại Dương) xếp theo BXH thế giới. 2 đội hạt giống cao nhất vào thẳng chung kết, 4 đội còn lại đá bán kết (hạng 3 gặp hạng 6, hạng 4 gặp hạng 5). Hai trận chung kết lấy 2 vé cuối.";
 C.find(c=>c.id==="wc").t=Object.values(CF).flatMap(f=>[...f.t,...(f.host||[])]);
+
+// Chủ nhà World Cup theo từng kỳ (kỳ không có trong bảng sẽ chọn ngẫu nhiên một nước)
+const WCH={2026:["us","mx","ca"],2030:["es","pt","ma"],2034:["sa"]};
+const hostsOf=y=>WCH[y]||[["fr","de","br","ar","jp","kr","au","it","nl","en","us","eg","tr","co"][Math.floor(Math.random()*14)]];
