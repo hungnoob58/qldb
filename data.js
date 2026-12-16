@@ -138,7 +138,122 @@ cw|Curaçao|56|🇨🇼
 sv|El Salvador|57|🇸🇻
 nc|New Caledonia|48|🇳🇨
 fj|Fiji|46|🇫🇯
-sb|Quần đảo Solomon|44|🇸🇧`.split("\n").forEach(l=>{const[i,n,r,f]=l.split("|");E[i]=[n,+r,f||""]});
+sb|Quần đảo Solomon|44|🇸🇧
+is|Iceland|66|1
+fi|Phần Lan|66|1
+nir|Bắc Ireland|64|1
+si|Slovenia|66|1
+bg|Bulgaria|64|1
+al|Albania|65|1
+ba|Bosnia & Herzegovina|65|1
+mk|Bắc Macedonia|63|1
+me|Montenegro|62|1
+ge|Gruzia|65|1
+am|Armenia|59|1
+az|Azerbaijan|58|1
+kz|Kazakhstan|58|1
+by|Belarus|58|1
+lt|Litva|55|1
+lv|Latvia|52|1
+ee|Estonia|50|1
+md|Moldova|50|1
+lu|Luxembourg|53|1
+mt|Malta|46|1
+cy|Síp|57|1
+fo|Quần đảo Faroe|48|1
+gi|Gibraltar|38|1
+ad|Andorra|40|1
+sm|San Marino|35|1
+li|Liechtenstein|38|1
+xk|Kosovo|62|1
+il|Israel|64|1
+sk|Slovakia|68|1
+ie|Ireland|68|1
+bd|Bangladesh|50|1
+np|Nepal|46|1
+lk|Sri Lanka|40|1
+mv|Maldives|42|1
+bt|Bhutan|36|1
+af|Afghanistan|52|1
+pk|Pakistan|42|1
+hk|Hồng Kông|50|1
+mo|Ma Cao|36|1
+tw|Đài Loan|52|1
+mn|Mông Cổ|44|1
+kp|CHDCND Triều Tiên|62|1
+tm|Turkmenistan|54|1
+ye|Yemen|52|1
+bn|Brunei|38|1
+tl|Đông Timor|44|1
+gu|Guam|34|1
+ao|Angola|65|1
+zm|Zambia|64|1
+zw|Zimbabwe|58|1
+ke|Kenya|60|1
+ug|Uganda|62|1
+tz|Tanzania|60|1
+et|Ethiopia|54|1
+sd|Sudan|58|1
+ly|Libya|58|1
+ga|Gabon|64|1
+gn|Guinea|64|1
+bj|Benin|62|1
+tg|Togo|56|1
+ne|Niger|55|1
+mr|Mauritania|58|1
+mz|Mozambique|60|1
+na|Namibia|58|1
+bw|Botswana|52|1
+mw|Malawi|54|1
+rw|Rwanda|54|1
+bi|Burundi|52|1
+mg|Madagascar|58|1
+gm|Gambia|54|1
+sl|Sierra Leone|52|1
+lr|Liberia|50|1
+gw|Guinea-Bissau|56|1
+gq|Guinea Xích Đạo|58|1
+cg|Congo|58|1
+cf|Trung Phi|48|1
+td|Chad|46|1
+ss|Nam Sudan|40|1
+sz|Eswatini|44|1
+ls|Lesotho|44|1
+km|Comoros|50|1
+mu|Mauritius|46|1
+so|Somalia|38|1
+dj|Djibouti|38|1
+er|Eritrea|38|1
+cv|Cabo Verde|66|1
+st|São Tomé và Príncipe|36|1
+bf|Burkina Faso|66|1
+sey|Seychelles|40|1
+tt|Trinidad & Tobago|56|1
+gt|Guatemala|58|1
+ni|Nicaragua|52|1
+sr|Suriname|52|1
+gy|Guyana|48|1
+cu|Cuba|52|1
+do|Cộng hòa Dominica|52|1
+bb|Barbados|40|1
+bm|Bermuda|44|1
+kn|St Kitts & Nevis|40|1
+ag|Antigua & Barbuda|40|1
+gd|Grenada|42|1
+bz|Belize|40|1
+pr|Puerto Rico|40|1
+ky|Quần đảo Cayman|36|1
+aw|Aruba|34|1
+lc|Saint Lucia|38|1
+dm|Dominica|36|1
+bs|Bahamas|34|1
+pf|Tahiti|40|1
+vu|Vanuatu|42|1
+pg|Papua New Guinea|42|1
+ws|Samoa|36|1
+to|Tonga|34|1
+ck|Quần đảo Cook|34|1
+as|American Samoa|28|1`.split("\n").forEach(l=>{const[i,n,r,f]=l.split("|");E[i]=[n,+r,f||""]});
 
 // Giải đấu: k = l (đấu vòng tròn) | c (loại trực tiếp); pz = tiền thưởng vô địch (triệu €)
 const VL=["cahn","namdinh","hanoi","thecong","hcmc","haiphong","binhduong","slna","thanhhoa","hagl"];
@@ -155,6 +270,7 @@ const C=[
 {id:"aff",n:"AFF Cup",k:"l",ev:[2,0],g:"Đội tuyển",pz:4,t:["vn","th","id","my","ph","sg","mm","kh"]},
 {id:"sea",n:"SEA Games",k:"c",ev:[2,1],g:"Đội tuyển",pz:3,t:["vn","th","id","my","ph","mm","kh","la"]},
 {id:"ac",n:"Asian Cup 24 đội",k:"w",ev:[4,3],g:"Đội tuyển",pz:15,ko:16,t:["vn","jp","kr","ir","au","sa","qa","uz","th","id","iq","jo","cn","ae","om","my","sy","bh","ps","kg","in","lb","tj","kw"]},
+{id:"fr",n:"Giao hữu quốc tế",k:"f",g:"Đội tuyển",pz:0,opt:1,t:[]},
 {id:"wc",n:"World Cup 48 đội",k:"w",ev:[4,2],g:"Đội tuyển",pz:50,ko:32,cf:1,t:[]}
 ];
 
@@ -219,15 +335,17 @@ const RAW=[
 
 // Phân bổ 48 suất World Cup theo khu vực: g = số bảng, d = vé trực tiếp, p = suất vào play-off liên lục địa
 const CF={
-uefa:{n:"Châu Âu",g:6,d:16,p:0,t:["fr","es","en","pt","de","nl","be","hr","it","ch","dk","at","pl","se","no","tr","ua","rs","cz","sc","gr","hu","ro","wl"],rule:"24 đội chia 6 bảng × 4 đội, đá vòng tròn một lượt. Nhất, nhì mỗi bảng cùng 4 đội hạng ba tốt nhất giành 16 vé."},
-caf:{n:"Châu Phi",g:4,d:9,p:1,t:["ma","sn","eg","ng","ci","cm","dz","tn","gh","za","ml","cd"],rule:"12 đội chia 4 bảng × 3 đội. Nhất, nhì mỗi bảng và đội hạng ba xuất sắc nhất giành 9 vé; hạng ba tốt thứ hai vào play-off liên lục địa."},
-afc:{n:"Châu Á",g:4,d:8,p:1,t:["vn","jp","kr","ir","au","sa","qa","uz","th","id","iq","jo","cn","ae","om","my","sy","bh","ps","kg","in","lb","tj","kw"],rule:"24 đội chia 4 bảng × 6 đội. 4 nhất bảng và 4 nhì bảng giành 8 vé; hạng ba xuất sắc nhất vào play-off liên lục địa."},
+uefa:{n:"Châu Âu",g:9,d:16,p:0,t:["fr","es","en","pt","de","nl","be","hr","it","ch","dk","at","pl","se","no","tr","ua","rs","cz","sc","gr","hu","ro","wl","is","fi","nir","si","bg","al","ba","mk","me","ge","am","az","kz","by","lt","lv","ee","md","lu","mt","cy","fo","gi","ad","sm","li","xk","il","sk","ie"],rule:"54 đội chia 9 bảng, đá vòng tròn một lượt. 9 đội nhất bảng cùng 7 đội nhì bảng xuất sắc nhất giành 16 vé."},
+caf:{n:"Châu Phi",g:9,d:9,p:1,t:["ma","sn","eg","ng","ci","cm","dz","tn","gh","za","ml","cd","ao","zm","zw","ke","ug","tz","et","sd","ly","ga","gn","bj","tg","ne","mr","mz","na","bw","mw","rw","bi","mg","gm","sl","lr","gw","gq","cg","cf","td","ss","sz","ls","km","mu","so","dj","er","cv","st","bf","sey"],rule:"54 đội chia 9 bảng. 9 đội nhất bảng giành vé trực tiếp; nhì bảng xuất sắc nhất vào play-off liên lục địa."},
+afc:{n:"Châu Á",g:8,d:8,p:1,t:["vn","jp","kr","ir","au","sa","qa","uz","th","id","iq","jo","cn","ae","om","my","sy","bh","ps","kg","in","lb","tj","kw","ph","sg","mm","kh","la","bd","np","lk","mv","bt","af","pk","hk","mo","tw","mn","kp","tm","ye","bn","tl","gu"],rule:"46 đội chia 8 bảng. 8 đội nhất bảng giành vé trực tiếp; nhì bảng xuất sắc nhất vào play-off liên lục địa."},
 conmebol:{n:"Nam Mỹ",g:1,d:6,p:1,t:["ar","br","uy","co","ec","py","cl","pe","ve","bo"],rule:"10 đội đá vòng tròn một lượt. Top 6 giành vé, đội hạng 7 vào play-off liên lục địa."},
-concacaf:{n:"Bắc & Trung Mỹ",g:2,d:6,p:2,t:["us","mx","ca","pa","jm","cr","hn","ht","cw","sv"],rule:"10 đội chia 2 bảng. Xếp hạng chung theo vị trí trong bảng: 6 đội đầu giành vé (đội chủ nhà thuộc khu vực nếu có thì tự động dự và không phải đá vòng loại), 2 đội kế tiếp vào play-off liên lục địa."},
-ofc:{n:"Châu Đại Dương",g:1,d:1,p:1,t:["nz","nc","fj","sb"],rule:"4 đội đá vòng tròn một lượt. Nhất bảng giành vé, nhì bảng vào play-off liên lục địa."}};
+concacaf:{n:"Bắc & Trung Mỹ",g:4,d:6,p:2,t:["us","mx","ca","pa","jm","cr","hn","ht","cw","sv","tt","gt","ni","sr","gy","cu","do","bb","bm","kn","ag","gd","bz","pr","ky","aw","lc","dm","bs"],rule:"29 đội chia 4 bảng. 4 nhất bảng và 2 nhì bảng xuất sắc nhất giành 6 vé (đội chủ nhà thuộc khu vực tự động dự, không phải đá vòng loại); 2 nhì bảng kế tiếp vào play-off liên lục địa."},
+ofc:{n:"Châu Đại Dương",g:2,d:1,p:1,t:["nz","nc","fj","sb","pf","vu","pg","ws","to","ck","as"],rule:"11 đội chia 2 bảng. Nhất bảng có thành tích tốt hơn giành vé, nhất bảng còn lại vào play-off liên lục địa."}};
 const PORULE="Play-off liên lục địa: 6 đội (1 Á, 1 Phi, 1 Nam Mỹ, 2 Bắc Trung Mỹ, 1 Châu Đại Dương) xếp theo BXH thế giới. 2 đội hạt giống cao nhất vào thẳng chung kết, 4 đội còn lại đá bán kết (hạng 3 gặp hạng 6, hạng 4 gặp hạng 5). Hai trận chung kết lấy 2 vé cuối.";
 C.find(c=>c.id==="wc").t=Object.values(CF).flatMap(f=>[...f.t,...(f.host||[])]);
 
 // Chủ nhà World Cup theo từng kỳ (kỳ không có trong bảng sẽ chọn ngẫu nhiên một nước)
 const WCH={2026:["us","mx","ca"],2030:["es","pt","ma"],2034:["sa"]};
 const hostsOf=y=>WCH[y]||[["fr","de","br","ar","jp","kr","au","it","nl","en","us","eg","tr","co"][Math.floor(Math.random()*14)]];
+
+C.find(c=>c.id==="fr").t=Object.keys(E).filter(i=>E[i][2]);

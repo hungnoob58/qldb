@@ -9,7 +9,7 @@ let loaded=false;try{const d=JSON.parse(localStorage.getItem(SAVE));if(d){P=d.P;
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify({P,S}))}catch(e){}};
 let tt;const toast=m=>{const t=$("#toast");t.innerHTML=m;t.className="on";clearTimeout(tt);tt=setTimeout(()=>t.className="",2800)};
 const money=m=>"€"+(m>=1000?(m/1000).toFixed(2)+"B":m.toFixed(1)+"M");
-const ISO={en:"gb-eng",sc:"gb-sct",wl:"gb-wls"};
+const ISO={en:"gb-eng",sc:"gb-sct",wl:"gb-wls",sey:"sc",nir:"gb-nir"};
 const flag=(id,w=20)=>{const k=ISO[id]||id;return`<img class=fl src="https://flagcdn.com/w40/${k}.png" width=${w} alt="${k}" onerror="this.outerHTML='<span class=fcode>${k.replace("gb-","").toUpperCase()}</span>'">`};
 const nm=id=>E[id]?(E[id][2]?flag(id)+" ":"")+E[id][0]:"Tự do";
 const nmt=id=>E[id]?E[id][0]:"Tự do";
@@ -55,7 +55,7 @@ if(!loaded){let id=1000;const need={GK:2,DF:6,MF:6,FW:4};
   for(const pos in need)for(let i=have[pos]||0;i<need[pos];i++){const o=Math.max(55,E[c][1]-(vl?7:6)+Math.floor(Math.random()*7)-3),n=genName(c);
    P.push({id:id++,name:n,orig:n,club:c,pos,nat:LBL[RG[c]||"en"],oNat:LBL[RG[c]||"en"],age:19+Math.floor(Math.random()*15),ovr:o,form:0,st:100,price:+Math.max(.1,((o-55)/10)**2*(vl?.3:6)).toFixed(1),yrs:0})}})}
 if(loaded&&!S.nv)P.filter(p=>p.id>=1000).forEach(p=>{p.name=p.orig=genName(p.club);p.nat=p.oNat=LBL[RG[p.club]||"en"]});
-S.nv=1;if(loaded&&!S.nv2){RAW.forEach(r=>{if(!P.some(p=>p.id===r[0]))P.push({id:r[0],name:r[1],orig:r[2],club:r[3],pos:r[4],nat:r[5],oNat:r[6],age:r[7],ovr:r[8],form:r[9],st:r[10],price:r[11],yrs:r[12]})});S.nv2=1}if(!S.fr)frInit();if((S.cv||0)<3){["wc","ac","aff","sea"].forEach(k=>delete S.cm[k]);S.cv=3}
+S.nv=1;if(loaded&&!S.nv2){RAW.forEach(r=>{if(!P.some(p=>p.id===r[0]))P.push({id:r[0],name:r[1],orig:r[2],club:r[3],pos:r[4],nat:r[5],oNat:r[6],age:r[7],ovr:r[8],form:r[9],st:r[10],price:r[11],yrs:r[12]})});S.nv2=1}frFill();if((S.cv||0)<4){["wc","ac","aff","sea","fr"].forEach(k=>delete S.cm[k]);S.cv=4}
 const pool=id=>id==="vn"?P.filter(isVN):squad(id);
 function autoXI(id,f){const pl=pool(id).sort((a,b)=>eff(b)-eff(a)),used=new Set();if(pl.length<11)return null;
  return F[f].map(([pos])=>{const fr=x=>!used.has(x.id),p=pl.find(x=>fr(x)&&x.pos===pos)||pl.find(x=>fr(x)&&(pos==="GK")===(x.pos==="GK"))||pl.find(fr);used.add(p.id);return p.id})}
@@ -71,6 +71,8 @@ function ovr(id){
 // ---------- ENGINE GIẢI ĐẤU ----------
 function pow2(n){let s=1;while(s<n)s*=2;return s}
 function initComp(c){
+  if(c.k==="f")return{r:0,R:8,hist:[],champ:null};
+  if(c.id==="ac")c.t=Object.keys(CFM).filter(i=>CFM[i]==="afc").sort((a,b)=>S.fr[b]-S.fr[a]).slice(0,24);
   if(c.ev&&S.season%c.ev[0]!==c.ev[1])return{off:true,hist:[],champ:null};
   if(c.k==="c")return{alive:[...c.t],hist:[],champ:null};
   if(c.k==="w"){const st={ph:c.cf?"q":"g",r:0,ko:c.ko,drawn:false,hist:[],champ:null};
@@ -83,8 +85,8 @@ const rr=t=>{t=[...t];if(t.length%2)t.push(null);const n=t.length,rounds=[];for(
 const mkTab=t=>Object.fromEntries(t.map(x=>[x,{w:0,d:0,l:0,gf:0,ga:0}]));
 const CFM={};for(const k in CF){CF[k].t.forEach(x=>CFM[x]=k);(CF[k].host||[]).forEach(x=>CFM[x]=k)}["ph","sg","mm","kh","la"].forEach(x=>CFM[x]="afc");
 const confOf=id=>CFM[id];
-function frInit(){S.fr={};Object.keys(E).filter(id=>E[id][2]).forEach(id=>S.fr[id]=Math.round(1200+((id==="vn"?64:E[id][1])-60)*22));S.fr0={...S.fr}}
-function frUpdate(h,c){const I=/Vòng loại|Play-off/.test(h.n)?25:c.id==="wc"?(h.ko?60:50):c.id==="ac"?(h.ko?50:35):30;
+function frFill(){S.fr=S.fr||{};S.fr0=S.fr0||{};Object.keys(E).filter(id=>E[id][2]&&S.fr[id]==null).forEach(id=>{S.fr[id]=Math.round(1200+((id==="vn"?64:E[id][1])-60)*22);S.fr0[id]=S.fr[id]})}
+function frUpdate(h,c){const I=c.id==="fr"?10:/Vòng loại|Play-off/.test(h.n)?25:c.id==="wc"?(h.ko?60:50):c.id==="ac"?(h.ko?50:35):30;
   h.res.forEach(r=>{const A=S.fr[r.a],B=S.fr[r.b];if(A==null||B==null)return;const We=1/(Math.pow(10,-(A-B)/600)+1),W=r.ga>r.gb?1:r.ga<r.gb?0:r.pen?(r.pen===r.a?.75:.25):.5,P=I*(W-We);S.fr[r.a]=+(A+P).toFixed(1);S.fr[r.b]=+(B-P).toFixed(1)})}
 function mkGroups(t,n){const s=[...t].sort((a,b)=>(S.fr[b]||0)-(S.fr[a]||0)),G=Array.from({length:n},()=>({t:[]}));s.forEach((x,i)=>G[i%n].t.push(x));G.forEach(g=>{g.rounds=rr(g.t);g.tab=mkTab(g.t)});return G}
 function qRank(q){return q.G.flatMap((g,gi)=>sortT(g.tab).map(([id,s],i)=>({id,i,g:gi,p:pts(s),d:s.gf-s.ga,f:s.gf}))).sort((a,b)=>a.i-b.i||b.p-a.p||b.d-a.d||b.f-a.f)}
@@ -106,7 +108,7 @@ const pts=s=>s.w*3+s.d;
 const apTab=(tab,r)=>{const A=tab[r.a],B=tab[r.b];A.gf+=r.ga;A.ga+=r.gb;B.gf+=r.gb;B.ga+=r.ga;if(r.ga>r.gb){A.w++;B.l++}else if(r.ga<r.gb){B.w++;A.l++}else{A.d++;B.d++}};
 const sortT=t=>Object.entries(t).sort((a,b)=>pts(b[1])-pts(a[1])||(b[1].gf-b[1].ga)-(a[1].gf-a[1].ga)||b[1].gf-a[1].gf);
 const sorted=st=>sortT(st.tab);
-const done=c=>{const s=S.cm[c.id];return s.off||!!s.champ};
+const done=c=>{const s=S.cm[c.id];return s.off||!!s.champ||!!(s.R&&s.r>=s.R)};
 
 function pois(l){const L=Math.exp(-Math.max(.15,Math.min(4.5,l)));let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
 function sim(a,b,ko){if(S.force&&S.force.a===a&&S.force.b===b)return S.force;
@@ -126,10 +128,14 @@ function userNote(r,c){
   for(let i=0;i<r.gb;i++)r.ev.push({m:1+Math.floor(Math.random()*90),t:"b",n:scorer(r.b)});
   r.ev.sort((x,y)=>x.m-y.m)}S.last={...r,cn:c.n};
   const f=my===r.a?r.ga:r.gb,g=my===r.a?r.gb:r.ga,sc=r.ev.filter(e=>e.t===(my===r.a?"a":"b")).map(e=>`${e.n} ${e.m}'`);
-  const w=f>g||r.pen===my;S.budget+=f>g?1.5:f===g?.5:0;
+  const w=f>g||r.pen===my;if(c.k!=="f")S.budget+=f>g?1.5:f===g?.5:0;
   S.log.unshift(`<b>[${c.n}] ${nm(r.a)} ${r.ga}-${r.gb} ${nm(r.b)}</b>${r.pen?` (pen: ${nm(r.pen)} thắng)`:""} ${w?"✅":f===g?"🟰":"❌"}${sc.length?`<br><span class=mu>⚽ ${sc.join(", ")}</span>`:""}`);
   if(my!=="vn"&&!S.stam)squad(my).forEach(p=>p.st=Math.max(50,p.st-4));
 }
+function frPairs(){const t=C.find(x=>x.id==="fr").t,s=t.map(id=>[id,S.fr[id]+(Math.random()+Math.random()+Math.random()-1.5)*220]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),p=[];for(let i=0;i+1<s.length;i+=2)p.push([s[i],s[i+1]]);return p}
+function stepF(c,st){const pairs=st.pl||frPairs();delete st.pl;const res=pairs.map(([a,b])=>sim(a,b,0));res.forEach(r=>userNote(r,c));frUpdate({n:"Giao hữu",res},c);
+  st.hist.push({n:"Cửa sổ giao hữu "+(st.r+1),res:res.filter(r=>u(r.a)||u(r.b))});st.r++}
+function friendTick(){const c=C.find(x=>x.id==="fr"),st=S.cm.fr;if(c&&st&&!done(c))stepF(c,st)}
 function stepW(c,st){
   const res=[],play=(a,b,ko,tab)=>{const r=sim(a,b,ko);if(tab)apTab(tab,r);userNote(r,c);res.push(r);return r};
   if(st.ph==="q"){
@@ -156,7 +162,8 @@ function stepW(c,st){
 }
 function step(c){
   const st=S.cm[c.id];if(st.champ||st.off)return;
-  if(c.k==="l"){
+  if(c.k==="f")stepF(c,st);
+  else if(c.k==="l"){
     const res=st.rounds[st.r].map(([a,b])=>sim(a,b,0));res.forEach(r=>{apTab(st.tab,r);userNote(r,c)});
     st.hist.push({n:"Vòng "+(st.r+1),res});st.r++;
     if(st.r>=st.rounds.length)st.champ=sorted(st)[0][0];
@@ -169,7 +176,7 @@ function step(c){
     st.hist.push({n:s===2?"Chung kết":s===4?"Bán kết":s===8?"Tứ kết":"Vòng "+s+" đội",res,by,ko:1});
     if(st.alive.length===1)st.champ=st.alive[0];
   }
-  recGoals(st.hist[st.hist.length-1].res,c);if(c.g==="Đội tuyển")frUpdate(st.hist[st.hist.length-1],c);
+  if(c.k!=="f"){recGoals(st.hist[st.hist.length-1].res,c);if(c.g==="Đội tuyển")frUpdate(st.hist[st.hist.length-1],c);S.fx=(S.fx||0)+1;if(S.fx%3===0)friendTick()}
   P.forEach(p=>{if(Math.random()<.08)p.form=rnd([3,1,1,0,0,0,-2])});
   if(st.champ)(S.hon=S.hon||[]).push({s:S.season,c:c.n,t:st.champ});
   if(st.champ&&u(st.champ)){S.budget+=c.pz;toast(`🏆 ${nm(st.champ)} vô địch ${c.n}! Thưởng ${money(c.pz)}`)}
@@ -180,6 +187,7 @@ function koPlan(st){if(st.plan)return st.plan;const s=pow2(st.alive.length);let 
   return st.plan={pl,by,pairs:pl.reduce((r,x,i)=>i%2?r:[...r,[x,pl[i+1]]],[])}}
 function nextUM(c){const st=S.cm[c.id];if(st.champ||st.off)return null;const f=a=>(a||[]).find(([x,y])=>u(x)||u(y));
   if(c.k==="l")return f(st.rounds[st.r]);
+  if(c.k==="f")return f(st.pl=st.pl||frPairs());
   if(c.k==="w"){
     if(st.ph==="q")return f(Object.values(st.Q).flatMap(q=>q.G.flatMap(g=>g.rounds[st.r]||[])));
     if(st.ph==="po1"||st.ph==="po2")return f(st.pairs);
@@ -289,7 +297,7 @@ function resetComp(){const c=C.find(x=>x.id===S.comp);(S.gs=S.gs||{})[c.id]={};S
 function regen(p,id){const vl=VL.includes(p.club),base=E[p.club]?E[p.club][1]:68,o=Math.max(50,Math.min(92,base-12+Math.floor(Math.random()*10)+(Math.random()<.04?9:0))),n=genName(p.club),nat=vl?VNAME:LBL[RG[p.club]||"en"];
   return{old:p.id,n:{id,name:n,orig:n,club:p.club,pos:p.pos,nat,oNat:nat,age:17+Math.floor(Math.random()*3),ovr:o,form:0,st:100,price:+Math.max(.1,((o-55)/10)**2*(vl?.3:6)).toFixed(1),yrs:0,res:p.res}}}
 function newSeason(q){
-  S.season++;S.gs={};S.fr0={...S.fr};S.last=null;S.budget+=Math.round(ovr(S.club)/8*10)/10;
+  (S.frh=S.frh||[]).push({y:S.season,id:Object.keys(S.fr).sort((a,b)=>S.fr[b]-S.fr[a])[0]});S.season++;S.gs={};S.fr0={...S.fr};S.last=null;S.budget+=Math.round(ovr(S.club)/8*10)/10;
   let nid=P.reduce((m,p)=>Math.max(m,p.id),0)+1;const born=[];
   P.forEach(p=>{p.st=100;if(!isVN(p)&&VL.includes(p.club))p.yrs++;if(S.imm||p.imm)return;p.age++;prog(p);
     if(p.club==="fa"){if(p.age>=40)p.dead=1}else if(p.age>=39||p.age>=34&&Math.random()<(p.age-33)*.2){p.dead=1;born.push(regen(p,nid++))}});
@@ -341,7 +349,7 @@ const pb=p=>`<span class="b ${p}">${p}</span>`;
 const natb=p=>isVN(p)?`<span class="b vn">${p.oNat!==VNAME?"★ ":""}Việt Nam</span>`:p.nat;
 const stam=v=>`<span class=sb><i style="width:${v}%"></i></span> ${v}%`;
 
-const LG={vl:["#da251d","#ffcd3c","VL","V-LEAGUE"],cqg:["#ffcd3c","#8a1410","CQG","CÚP QUỐC GIA"],epl:["#3d195b","#00ff85","NHA","NGOẠI HẠNG ANH"],ll:["#ee8707","#fff4d6","LL","LA LIGA"],sa:["#1b5fa6","#ffffff","SA","SERIE A"],bl:["#d3010c","#ffffff","BL","BUNDESLIGA"],l1:["#091c3e","#dfff4f","L1","LIGUE 1"],cl:["#0a1e5e","#ffffff","CL","CHAMPIONS LEAGUE"],acle:["#0b6e4f","#ffd24a","ACE","AFC CHAMPIONS ELITE"],aff:["#1d4e89","#f7b32b","AFF","AFF CUP"],sea:["#0b7a75","#ffd166","SEA","SEA GAMES"],ac:["#b3261e","#ffffff","AC","ASIAN CUP"],wc:["#0b3d2e","#ffcd3c","WC","WORLD CUP"]};
+const LG={vl:["#da251d","#ffcd3c","VL","V-LEAGUE"],cqg:["#ffcd3c","#8a1410","CQG","CÚP QUỐC GIA"],epl:["#3d195b","#00ff85","NHA","NGOẠI HẠNG ANH"],ll:["#ee8707","#fff4d6","LL","LA LIGA"],sa:["#1b5fa6","#ffffff","SA","SERIE A"],bl:["#d3010c","#ffffff","BL","BUNDESLIGA"],l1:["#091c3e","#dfff4f","L1","LIGUE 1"],cl:["#0a1e5e","#ffffff","CL","CHAMPIONS LEAGUE"],acle:["#0b6e4f","#ffd24a","ACE","AFC CHAMPIONS ELITE"],aff:["#1d4e89","#f7b32b","AFF","AFF CUP"],sea:["#0b7a75","#ffd166","SEA","SEA GAMES"],ac:["#b3261e","#ffffff","AC","ASIAN CUP"],wc:["#0b3d2e","#ffcd3c","WC","WORLD CUP"],fr:["#46557a","#ffffff","FR","GIAO HỮU QUỐC TẾ"]};
 const logo=(c,s=64)=>{const[bg,fg,ab,arc]=LG[c.id]||["#173a30","#ffcd3c",c.n.slice(0,3).toUpperCase(),c.n.toUpperCase()],fs=arc.length>16?8.5:arc.length>11?10:12,n=c.id==="wc"?48:c.t.length;
   return`<svg width=${s} height=${s} viewBox="0 0 120 120" role=img aria-label="${c.n}"><defs><path id="lg${c.id}" d="M17,62 a43,43 0 1,1 86,0"/></defs><circle cx=60 cy=60 r=57 fill="${bg}" stroke="${fg}" stroke-width=4 /><circle cx=60 cy=60 r=46 fill=none stroke="${fg}" stroke-opacity=.4 stroke-width=1.5 /><text font-size=${fs} font-weight=700 fill="${fg}" letter-spacing=1 font-family="Be Vietnam Pro,sans-serif"><textPath href="#lg${c.id}" startOffset=50% text-anchor=middle>${arc}</textPath></text><text x=60 y=54 text-anchor=middle font-size=13 fill="${fg}">${c.k==="w"||c.id==="cl"?"★ ★ ★":"★"}</text><text x=60 y=82 text-anchor=middle font-size=${ab.length>2?30:36} font-weight=700 fill="${fg}" font-family="Barlow Condensed,sans-serif">${ab}</text><text x=60 y=99 text-anchor=middle font-size=9.5 fill="${fg}" font-family="Be Vietnam Pro,sans-serif">${c.k==="l"?"VÒNG TRÒN":n+" ĐỘI"}</text></svg>`};
 const crest=(id,s=48)=>{let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))%360;const vn=id==="vn",ini=vn?"★":E[id][0].replace(/[^\p{L}\s]/gu,"").split(/\s+/).map(w=>w[0]).join("").slice(0,3).toUpperCase();
@@ -426,6 +434,8 @@ function bracket(c,st,fresh){
     ms.forEach((m,i)=>{cells+=`<div class="bm ${k<R-1?(i%2?"dn":"up"):""} ${k>0?"has":""} ${fresh&&ko[k]&&k===ko.length-1?"fresh":""}" style="grid-column:${k+1};grid-row:${i*(1<<k)+2}/span ${1<<k};--h:${(1<<k)*26}px;--i:${i}">${mcard(m)}</div>`})}
   if(st.champ)cells+=`<div class=bm style="grid-column:${R+1};grid-row:2/span ${n0}"><div class="mc champ2">🏆 ${nm(st.champ)}</div></div>`;
   return`<div class=bk style="grid-template-columns:repeat(${R+(st.champ?1:0)},minmax(220px,1fr));grid-template-rows:34px repeat(${n0},52px)">${h}${cells}</div>`}
+const frBody=(c,st)=>{const um=nextUM(c);
+  return`<div class=card style="margin-top:12px"><h3>🌍 Giao hữu quốc tế</h3><p class=hint>${c.t.length} đội tuyển trên thế giới đá giao hữu liên tục trong năm (${st.R} cửa sổ). Máy tự chạy dần khi bạn đá các giải khác, bạn cũng có thể đá trực tiếp trận của Việt Nam. Kết quả cập nhật điểm bảng xếp hạng thế giới (hệ số 10).</p><div class=pb><i style="width:${st.r/st.R*100}%"></i></div><b>Đã đá ${st.r}/${st.R} cửa sổ</b></div>${um?`<h3 style="margin:16px 0 0">Trận giao hữu sắp tới của Việt Nam</h3><div class=rs><div class=me><span>${nm(um[0])}</span><span class=mu>vs</span><span style="text-align:right">${nm(um[1])}</span></div></div>`:""}<h3 style="margin:16px 0 0">Các trận của Việt Nam năm ${S.season}</h3><div class=rs>${st.hist.flatMap(h=>h.res).map(rrow).join("")||"<span class=mu>Chưa có trận nào.</span>"}</div>`};
 function vCp(){
   const c=C.find(x=>x.id===S.comp),st=S.cm[c.id],nat=S.mode==="nat",L=C.filter(x=>(x.g==="Đội tuyển")===nat),inC=x=>x.t.some(u),mine=inC(c);
   const list=[...new Set(L.map(x=>x.g))].map(n=>`<h4>${n}</h4>`+L.filter(x=>x.g===n).map(x=>`<button class="${x.id===S.comp?"on":""}" onclick="pickComp('${x.id}')">${logo(x,24)}<span>${inC(x)?(S.cm[x.id].off?'<span class=mu>○</span> ':'<span class=dot>●</span> '):""}${x.n}</span></button>`).join("")).join("");
@@ -436,7 +446,7 @@ function vCp(){
   else if(c.k==="l"){
     const last=st.hist[st.hist.length-1],nx=st.rounds[st.r];
     body=`<div class="card tw"><table>${stHead.replace("Đội","CLB")}${stRows(st.tab)}</table></div>${last?`<h3 style="margin:16px 0 0">${last.n}</h3><div class=rs>${last.res.map(rrow).join("")}</div>`:""}${nx?`<h3 style="margin:16px 0 0">Vòng tiếp theo: ${st.r+1}</h3><div class=rs>${nx.map(([a,b])=>`<div class="${u(a)||u(b)?"me":""}"><span>${nm(a)}</span><span class=mu>vs</span><span style="text-align:right">${nm(b)}</span></div>`).join("")}</div>`:""}`;
-  }else{
+  }else if(c.k==="f"){body=frBody(c,st)}else{
     const kop=st.hist.filter(h=>h.ko||h.po),legend=`<p class=mu style="font-size:12px">ᵖ thắng loạt luân lưu · đội thắng in đậm, đội thua mờ đi</p>`,
       br=c.k==="w"?`${st.hist.some(h=>h.po)?`<h3 style="margin:18px 0 8px">Play-off liên lục địa</h3>${roundsCols(st.hist.filter(h=>h.po),fresh)}`:""}${st.ph==="k"||st.champ?`<h3 style="margin:18px 0 8px">Nhánh đấu loại trực tiếp</h3><p class=hint>Đội thắng đi tiếp sang ô bên phải theo đường nối. Ô mờ là vòng chưa diễn ra.</p>${bracket(c,st,fresh)}${legend}`:""}`:(kop.length?`<h3 style="margin:18px 0 8px">Vòng đấu loại trực tiếp</h3>${roundsCols(kop,fresh)}${legend}`:"");
     if(c.k!=="w")body=br||`<p class=hint>Loại trực tiếp, ${c.t.length} đội. Hòa sau 90 phút sẽ đá luân lưu.</p><div class=rs>${c.t.map(id=>`<div class="${u(id)?"me":""}"><span>${nm(id)}</span><b>${ovr(id)}</b></div>`).join("")}</div>`;
@@ -458,17 +468,21 @@ function vCp(){
       if(c.cf)body+=`<details class=card style="margin-top:14px" ${st.ph==="q"?"open":""}><summary>📖 Thể thức đầy đủ & phân bổ 48 suất</summary><div class=tw style="margin-top:8px"><table><tr><th>Khu vực<th class=r>Đội<th class=r>Vé trực tiếp<th class=r>Play-off<th>Thể thức</tr>${Object.keys(CF).map(k=>{const f=CF[k],h=(f.host||[]).length;return`<tr><td>${f.n}<td class=r>${f.t.length+h}<td class=r>${f.d+h}<td class=r>${f.p}<td style="white-space:normal;min-width:280px" class=mu>${f.rule}</tr>`}).join("")}<tr><td colspan=5 class=mu style="white-space:normal">${PORULE}</tr></table></div></details>`;
     }
   }
-  const d=!!st.champ||!!st.off,wd=c.k==="w"&&st.ph==="g"&&!st.drawn;
+  const d=done(c),wd=c.k==="w"&&st.ph==="g"&&!st.drawn;
   return`<div class=cp><div class=cl>${list}</div><div>
-  <div class=bar><div style="display:flex;gap:12px;align-items:center">${logo(c,76)}<div><h2>${c.n}</h2><span class=mu>${{l:"Đấu vòng tròn",w:c.cf?"Vòng loại → play-off → bốc thăm → vòng bảng → knock-out":"Bốc thăm → vòng bảng → knock-out",c:"Loại trực tiếp"}[c.k]} ${c.ev?` · ${S.season}`:""}${st.hosts?` · Chủ nhà: ${st.hosts.map(nmt).join(", ")}`:""} · Thưởng ${money(c.pz)} · ${mine?"Bạn tham dự":"Bạn không tham dự"}</span></div></div>
+  <div class=bar><div style="display:flex;gap:12px;align-items:center">${logo(c,76)}<div><h2>${c.n}</h2><span class=mu>${{l:"Đấu vòng tròn",w:c.cf?"Vòng loại → play-off → bốc thăm → vòng bảng → knock-out":"Bốc thăm → vòng bảng → knock-out",c:"Loại trực tiếp",f:"Các cửa sổ giao hữu quốc tế trong năm"}[c.k]} ${c.ev?` · ${S.season}`:""}${st.hosts?` · Chủ nhà: ${st.hosts.map(nmt).join(", ")}`:""} · Thưởng ${money(c.pz)} · ${mine?"Bạn tham dự":"Bạn không tham dự"}</span></div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class=pri onclick=playRound() ${d?"disabled":""}>${wd?"🎲 Bốc thăm":"Đá vòng tiếp theo"}</button><button class=ghost onclick=playQuick() ${d?"disabled":""}>Mô phỏng nhanh vòng này</button><button onclick=playAll() ${d?"disabled":""}>Mô phỏng hết giải</button><button class=ghost onclick=resetComp()>Làm lại giải</button><button class=ghost onclick=newSeasonAsk()>Mùa giải mới</button>${S.last?"<button class=gold onclick=watch()>▶ Xem 2D</button>":""}</div></div>
   ${d?`<div class=champ>🏆 Vô địch: ${nm(st.champ)}</div>`:""}${body}${sideInfo(c)}
   <h3 style="margin:18px 0 8px">Nhật ký trận của bạn</h3><div class=log>${S.log.map(l=>`<p>${l}</p>`).join("")||`<span class=mu>Chưa có trận nào. Chọn một giải có dấu ● và bấm Đá vòng tiếp theo.</span>`}</div></div></div>`;
 }
 function vRank(){
-  const f=S.rf||"all",all=Object.keys(S.fr).sort((a,b)=>S.fr[b]-S.fr[a]),old=Object.keys(S.fr0).sort((a,b)=>S.fr0[b]-S.fr0[a]),rows=all.filter(id=>f==="all"||confOf(id)===f);
-  return`<div class=bar><div><h2>Bảng xếp hạng đội tuyển thế giới</h2><p class=hint style="margin:0">Điểm tính theo kiểu Elo: kết quả so với kỳ vọng nhân hệ số giải (World Cup 60/50, vòng loại và play-off 25, Asian Cup 35/50, AFF Cup và SEA Games 30). Dùng để chia hạt giống khi bốc thăm.</p></div><div class=cfs><button class="sm ${f==="all"?"gold":"ghost"}" onclick="S.rf='all';render()">Toàn cầu</button>${Object.keys(CF).map(k=>`<button class="sm ${f===k?"gold":"ghost"}" onclick="S.rf='${k}';render()">${CF[k].n}</button>`).join("")}</div></div>
-  <div class="card tw"><table><tr><th class=r>Hạng<th>±<th>Đội<th>Khu vực<th class=r>Điểm</tr>${rows.map((id,i)=>{const r=all.indexOf(id)+1,dr=old.indexOf(id)+1-r;return`<tr data-k="rk:${id}" class="${id==="vn"?"me":""}"><td class=r><b class=num style="font-size:17px">${r}</b><td>${dr>0?`<span style="color:var(--ok)">▲${dr}</span>`:dr<0?`<span style="color:var(--red)">▼${-dr}</span>`:`<span class=mu>–</span>`}<td>${nm(id)}<td class=mu>${CF[confOf(id)]?CF[confOf(id)].n:"–"}<td class=r><b class=num style="font-size:17px">${S.fr[id].toFixed(1)}</b></tr>`}).join("")}</table></div>`;
+  const f=S.rf||"all",all=Object.keys(S.fr).sort((a,b)=>S.fr[b]-S.fr[a]),old=Object.keys(S.fr0).sort((a,b)=>S.fr0[b]-S.fr0[a]),ids=all.filter(id=>f==="all"||confOf(id)===f);
+  let rows=S.rall?ids:ids.slice(0,60);if(ids.includes("vn")&&!rows.includes("vn"))rows=[...rows,"vn"];
+  const hist=(S.frh||[]).slice(-10).reverse();
+  return`<div class=bar><div><h2>Bảng xếp hạng đội tuyển thế giới</h2><p class=hint style="margin:0">${all.length} đội tuyển. Điểm được giữ nguyên qua các năm và chỉ thay đổi theo kết quả trận đấu (kiểu Elo): thắng, hòa, thua so với kỳ vọng nhân hệ số giải (World Cup 60/50, vòng loại và play-off 25, Asian Cup 35/50, AFF Cup và SEA Games 30, giao hữu 10). Mũi tên và cột Δ so với đầu năm hiện tại. Dùng để chia hạt giống khi bốc thăm.</p></div><div class=cfs><button class="sm ${f==="all"?"gold":"ghost"}" onclick="S.rf='all';render()">Toàn cầu</button>${Object.keys(CF).map(k=>`<button class="sm ${f===k?"gold":"ghost"}" onclick="S.rf='${k}';render()">${CF[k].n}</button>`).join("")}</div></div>
+  ${hist.length?`<div class=card style="margin-bottom:12px"><h4 class=mu style="margin:0 0 6px">Đứng đầu bảng xếp hạng cuối mỗi năm</h4><div style="display:flex;gap:14px;flex-wrap:wrap">${hist.map(h=>`<span><span class=mu>${h.y}</span> ${nm(h.id)}</span>`).join("")}</div></div>`:""}
+  <div class="card tw"><table><tr><th class=r>Hạng<th>±<th>Đội<th>Khu vực<th class=r>Δ điểm<th class=r>Điểm</tr>${rows.map(id=>{const r=all.indexOf(id)+1,dr=old.indexOf(id)+1-r,dp=S.fr[id]-(S.fr0[id]||S.fr[id]);return`<tr data-k="rk:${id}" class="${id==="vn"?"me":""}"><td class=r><b class=num style="font-size:17px">${r}</b><td>${dr>0?`<span style="color:var(--ok)">▲${dr}</span>`:dr<0?`<span style="color:var(--red)">▼${-dr}</span>`:`<span class=mu>–</span>`}<td>${nm(id)}<td class=mu>${CF[confOf(id)]?CF[confOf(id)].n:"–"}<td class=r style="color:${dp>0?"var(--ok)":dp<0?"var(--red)":"var(--mu)"}">${dp>0?"+":""}${dp.toFixed(1)}<td class=r><b class=num style="font-size:17px">${S.fr[id].toFixed(1)}</b></tr>`}).join("")}</table></div>
+  ${ids.length>60?`<p style="text-align:center"><button class=ghost onclick="S.rall=!S.rall;render()">${S.rall?"Chỉ hiện top 60":`Hiện tất cả ${ids.length} đội`}</button></p>`:""}`;
 }
 // ---------- LỄ BỐC THĂM ----------
 let DR;
@@ -537,7 +551,7 @@ function vCh(){
   <div class=card style="margin-top:14px;border-color:var(--red)"><h3 style="color:var(--red)">⚠️ Vùng nguy hiểm</h3><button class=ghost onclick=resetAll()>↺ Reset toàn bộ về mùa 2026</button></div></div>`;
 }
 const TB={club:[["squad","📋","Đội hình",vTeam],["mk","💶","Chuyển nhượng",vMk],["cp","🏆","Giải đấu",vCp],["ch","🧪","Cheat",vCh]],nat:[["squad",flag("vn",18),"Đội tuyển",vTeam],["nat","🛂","Nhập tịch",vNat],["cp","🏆","Giải đấu",vCp],["rk","📊","BXH thế giới",vRank],["ch","🧪","Cheat",vCh]]};
-function mainComp(){const nat=S.mode==="nat",L=C.filter(x=>(x.g==="Đội tuyển")===nat&&x.t.some(u)&&!done(x));return L.find(x=>x.id===S.comp)||L[0]}
+function mainComp(){const nat=S.mode==="nat",L=C.filter(x=>(x.g==="Đội tuyển")===nat&&x.t.some(u)&&!x.opt&&!done(x));return L.find(x=>x.id===S.comp)||L[0]}
 function playNext(){const c=mainComp();if(!c)return newSeasonAsk();S.comp=c.id;S.tab="cp";render();playRound()}
 function nxt(){const c=mainComp();if(!c)return`<div><b>Mùa giải đã kết thúc</b><small class=mu>Bấm Mùa mới để tiếp tục</small></div>`;const st=S.cm[c.id],um=nextUM(c);
   return`<span class=nxl>${logo(c,38)}</span><div><b>${c.n} · ${stageName(c,st)}</b><small class=mu>${um?nm(um[0])+" – "+nm(um[1]):c.k==="w"&&st.ph==="g"&&!st.drawn?"Lễ bốc thăm đang chờ bạn":"Đội bạn nghỉ ở lượt này"}</small></div>`}
