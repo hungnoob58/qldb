@@ -118,7 +118,27 @@ kg|Kyrgyzstan|61|🇰🇬
 in|Ấn Độ|58|🇮🇳
 lb|Liban|57|🇱🇧
 tj|Tajikistan|60|🇹🇯
-kw|Kuwait|59|🇰🇼`.split("\n").forEach(l=>{const[i,n,r,f]=l.split("|");E[i]=[n,+r,f||""]});
+kw|Kuwait|59|🇰🇼
+rs|Serbia|76|🇷🇸
+cz|Séc|74|🇨🇿
+sc|Scotland|73|🏴󠁧󠁢󠁳󠁣󠁴󠁿
+gr|Hy Lạp|72|🇬🇷
+hu|Hungary|72|🇭🇺
+ro|Romania|70|🇷🇴
+wl|Wales|71|🏴󠁧󠁢󠁷󠁬󠁳󠁿
+ml|Mali|70|🇲🇱
+cd|CHDC Congo|69|🇨🇩
+pe|Peru|70|🇵🇪
+ve|Venezuela|66|🇻🇪
+bo|Bolivia|62|🇧🇴
+cr|Costa Rica|68|🇨🇷
+hn|Honduras|62|🇭🇳
+ht|Haiti|58|🇭🇹
+cw|Curaçao|56|🇨🇼
+sv|El Salvador|57|🇸🇻
+nc|New Caledonia|48|🇳🇨
+fj|Fiji|46|🇫🇯
+sb|Quần đảo Solomon|44|🇸🇧`.split("\n").forEach(l=>{const[i,n,r,f]=l.split("|");E[i]=[n,+r,f||""]});
 
 // Giải đấu: k = l (đấu vòng tròn) | c (loại trực tiếp); pz = tiền thưởng vô địch (triệu €)
 const VL=["cahn","namdinh","hanoi","thecong","hcmc","haiphong","binhduong","slna","thanhhoa","hagl"];
@@ -135,7 +155,7 @@ const C=[
 {id:"aff",n:"AFF Cup",k:"l",g:"Đội tuyển",pz:4,t:["vn","th","id","my","ph","sg","mm","kh"]},
 {id:"sea",n:"SEA Games",k:"c",g:"Đội tuyển",pz:3,t:["vn","th","id","my","ph","mm","kh","la"]},
 {id:"ac",n:"Asian Cup 24 đội",k:"w",g:"Đội tuyển",pz:15,ko:16,t:["vn","jp","kr","ir","au","sa","qa","uz","th","id","iq","jo","cn","ae","om","my","sy","bh","ps","kg","in","lb","tj","kw"]},
-{id:"wc",n:"World Cup 48 đội",k:"w",ko:32,g:"Đội tuyển",pz:50,q:["vn","jp","kr","ir","au","sa","qa","uz","th","id","iq","jo","cn","ae","om","my"],t:["ar","fr","br","es","en","pt","de","nl","be","hr","ma","us","mx","it","uy","co","ch","dk","at","sn","eg","ng","ci","cm","dz","tn","gh","ca","pa","ec","py","pl","se","no","tr","ua","za","nz","cl","jm"]}
+{id:"wc",n:"World Cup 48 đội",k:"w",g:"Đội tuyển",pz:50,ko:32,cf:1,t:[]}
 ];
 
 // Cầu thủ: id, tên thi đấu, tên gốc, CLB, vị trí, quốc tịch, quốc tịch gốc, tuổi, OVR, phong độ(+3/+1/0/-2), thể lực, giá(€M), năm ở VN
@@ -178,3 +198,14 @@ const RAW=[
 [37,"Lautaro Martínez","Lautaro Martínez","inter","FW","Argentina","Argentina",28,88,1,95,110,0],
 [38,"Ousmane Dembélé","Ousmane Dembélé","psg","FW","Pháp","Pháp",29,89,3,95,100,0]
 ];
+
+// Phân bổ 48 suất World Cup theo khu vực: g = số bảng, d = vé trực tiếp, p = suất vào play-off liên lục địa
+const CF={
+uefa:{n:"Châu Âu",g:6,d:16,p:0,t:["fr","es","en","pt","de","nl","be","hr","it","ch","dk","at","pl","se","no","tr","ua","rs","cz","sc","gr","hu","ro","wl"],rule:"24 đội chia 6 bảng × 4 đội, đá vòng tròn một lượt. Nhất, nhì mỗi bảng cùng 4 đội hạng ba tốt nhất giành 16 vé."},
+caf:{n:"Châu Phi",g:4,d:9,p:1,t:["ma","sn","eg","ng","ci","cm","dz","tn","gh","za","ml","cd"],rule:"12 đội chia 4 bảng × 3 đội. Nhất, nhì mỗi bảng và đội hạng ba xuất sắc nhất giành 9 vé; hạng ba tốt thứ hai vào play-off liên lục địa."},
+afc:{n:"Châu Á",g:4,d:8,p:1,t:["vn","jp","kr","ir","au","sa","qa","uz","th","id","iq","jo","cn","ae","om","my","sy","bh","ps","kg","in","lb","tj","kw"],rule:"24 đội chia 4 bảng × 6 đội. 4 nhất bảng và 4 nhì bảng giành 8 vé; hạng ba xuất sắc nhất vào play-off liên lục địa."},
+conmebol:{n:"Nam Mỹ",g:1,d:6,p:1,t:["ar","br","uy","co","ec","py","cl","pe","ve","bo"],rule:"10 đội đá vòng tròn một lượt. Top 6 giành vé, đội hạng 7 vào play-off liên lục địa."},
+concacaf:{n:"Bắc & Trung Mỹ",g:2,d:3,p:2,host:["us","mx","ca"],t:["pa","jm","cr","hn","ht","cw","sv"],rule:"Mỹ, Mexico, Canada là chủ nhà, tự động dự World Cup. 7 đội còn lại chia 2 bảng (4 và 3 đội): 2 nhất bảng cùng nhì xuất sắc nhất giành 3 vé; 2 đội kế tiếp vào play-off liên lục địa."},
+ofc:{n:"Châu Đại Dương",g:1,d:1,p:1,t:["nz","nc","fj","sb"],rule:"4 đội đá vòng tròn một lượt. Nhất bảng giành vé, nhì bảng vào play-off liên lục địa."}};
+const PORULE="Play-off liên lục địa: 6 đội (1 Á, 1 Phi, 1 Nam Mỹ, 2 Bắc Trung Mỹ, 1 Châu Đại Dương) xếp theo BXH thế giới. 2 đội hạt giống cao nhất vào thẳng chung kết, 4 đội còn lại đá bán kết (hạng 3 gặp hạng 6, hạng 4 gặp hạng 5). Hai trận chung kết lấy 2 vé cuối.";
+C.find(c=>c.id==="wc").t=Object.values(CF).flatMap(f=>[...f.t,...(f.host||[])]);
